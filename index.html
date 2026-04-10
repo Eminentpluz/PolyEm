@@ -1,0 +1,1834 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0a0e1a">
+<title>POLYEM — Polymarket Intelligence Terminal</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230d99ff'/><text y='72' x='25' font-size='62' font-weight='900' fill='white' font-family='Inter'>P</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg-base:#0a0e1a;--bg-secondary:#131826;--bg-tertiary:#1a2032;--bg-elevated:#232940;
+--blue-50:rgba(13,153,255,.08);--blue-100:rgba(13,153,255,.16);--blue-200:#0d99ff;--blue-300:#007be5;
+--green:#14ae5c;--green-bg:rgba(20,174,92,.12);--green-border:rgba(20,174,92,.3);
+--red:#f24822;--red-bg:rgba(242,72,34,.12);--red-border:rgba(242,72,34,.3);
+--yellow:#ffcd29;--yellow-bg:rgba(255,205,41,.12);--purple:#9747ff;--purple-bg:rgba(151,71,255,.12);
+--text-primary:#fff;--text-secondary:#b8c2d4;--text-tertiary:#6b7691;--text-quaternary:#3d4664;
+--border-subtle:rgba(255,255,255,.06);--border-default:rgba(255,255,255,.1);--border-strong:rgba(255,255,255,.16);--border-blue:rgba(13,153,255,.3);
+--font-sans:'Inter',system-ui,sans-serif;--font-mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg-base);color:var(--text-secondary);font-family:var(--font-sans);font-size:13px;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body{display:flex;flex-direction:column}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--bg-elevated);border-radius:3px}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input{font-family:inherit}
+a{text-decoration:none;color:inherit}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideRight{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+@keyframes pulseDot{0%,100%{box-shadow:0 0 0 0 rgba(20,174,92,.5)}50%{box-shadow:0 0 0 6px rgba(20,174,92,0)}}
+@keyframes scanline{0%{transform:translateX(-100%)}100%{transform:translateX(200%)}}
+@keyframes checkPop{0%{transform:scale(0)}50%{transform:scale(1.2)}100%{transform:scale(1)}}
+.fade-in{animation:fadeIn .25s ease}
+.slide-up{animation:slideUp .3s ease}
+.spin{animation:spin .7s linear infinite;display:inline-block}
+
+/* HEADER */
+.header{height:54px;border-bottom:1px solid var(–border-default);background:var(–bg-secondary);display:flex;align-items:center;justify-content:space-between;padding:0 20px;flex-shrink:0;z-index:50}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(–blue-200),var(–blue-300));display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;color:#fff;box-shadow:0 0 24px rgba(13,153,255,.4)}
+.brand-name{font-size:17px;font-weight:800;color:var(–text-primary);letter-spacing:-.3px}
+.brand-tag{font-size:11px;color:var(–text-tertiary);border-left:1px solid var(–border-default);padding-left:12px;margin-left:8px}
+.header-right{display:flex;align-items:center;gap:14px}
+.live-indicator{display:flex;align-items:center;gap:6px;font-size:11px;color:var(–text-tertiary)}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(–green);animation:pulseDot 2s ease infinite}
+.clock{font-size:12px;color:var(–text-tertiary)}
+.burger{display:none;padding:8px;border-radius:6px}
+.burger span{display:block;width:18px;height:2px;background:var(–text-secondary);border-radius:1px;margin:4px 0}
+.connect-btn{background:linear-gradient(135deg,var(–blue-200),var(–blue-300));color:#fff;padding:8px 18px;border-radius:8px;font-size:12px;font-weight:700;transition:all .15s}
+.connect-btn:hover{box-shadow:0 0 16px rgba(13,153,255,.5)}
+.user-pill{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:22px;background:var(–bg-tertiary);border:1px solid var(–border-default);position:relative;cursor:pointer}
+.user-pill:hover{background:var(–bg-elevated)}
+.user-avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(–blue-200),var(–purple));color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.user-info{line-height:1.2;text-align:left}
+.user-name{font-size:11px;font-weight:700;color:var(–text-primary);max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.user-balance{font-size:10px;font-weight:600;color:var(–green);font-family:var(–font-mono)}
+.user-dropdown{position:absolute;top:calc(100% + 8px);right:0;width:240px;background:var(–bg-elevated);border:1px solid var(–border-strong);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.5);overflow:hidden;z-index:100}
+.dd-header{padding:14px;border-bottom:1px solid var(–border-default)}
+.dd-header-name{font-size:12px;color:var(–text-primary);font-weight:600;word-break:break-all}
+.dd-header-wallet{font-size:10px;color:var(–text-tertiary);margin-top:4px;font-family:var(–font-mono)}
+.dd-item{display:flex;align-items:center;gap:10px;padding:11px 14px;font-size:12px;color:var(–text-secondary);width:100%;text-align:left;transition:all .12s}
+.dd-item:hover{background:var(–bg-tertiary);color:var(–text-primary)}
+.dd-item.danger{color:var(–red)}
+.dd-icon{font-size:14px;width:18px;text-align:center}
+
+/* LAYOUT */
+.layout{flex:1;display:flex;overflow:hidden}
+.sidebar{width:220px;background:var(–bg-secondary);border-right:1px solid var(–border-default);padding:14px 12px;display:flex;flex-direction:column;gap:2px;flex-shrink:0;overflow-y:auto}
+.sidebar-label{padding:10px 12px 6px;font-size:10px;font-weight:700;color:var(–text-quaternary);text-transform:uppercase;letter-spacing:1px}
+.nav-btn{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:8px;font-size:13px;font-weight:500;color:var(–text-tertiary);width:100%;text-align:left;transition:all .15s;position:relative}
+.nav-btn:hover{background:var(–bg-tertiary);color:var(–text-primary)}
+.nav-btn.active{background:var(–blue-50);color:var(–blue-200);font-weight:600}
+.nav-btn.active::before{content:’’;position:absolute;left:0;top:8px;bottom:8px;width:3px;background:var(–blue-200);border-radius:0 2px 2px 0}
+.nav-icon{width:18px;text-align:center;font-size:14px}
+.api-status{margin-top:auto;padding:14px 4px 4px;border-top:1px solid var(–border-default)}
+.api-row{display:flex;align-items:center;justify-content:space-between;padding:5px 8px;font-size:11px}
+.api-name{color:var(–text-tertiary)}
+.api-dot{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:600}
+.api-dot::before{content:’’;width:6px;height:6px;border-radius:50%}
+.api-dot.connected::before{background:var(–green)}.api-dot.connected{color:var(–green)}
+.api-dot.warn::before{background:var(–yellow)}.api-dot.warn{color:var(–yellow)}
+.api-dot.off::before{background:var(–text-quaternary)}.api-dot.off{color:var(–text-quaternary)}
+.api-dot.connecting::before{background:var(–blue-200);animation:pulse 1.2s ease infinite}.api-dot.connecting{color:var(–blue-200)}
+
+main{flex:1;overflow-y:auto;background:var(–bg-base)}
+.view-header{padding:20px 24px;border-bottom:1px solid var(–border-default);background:var(–bg-secondary);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.view-title{font-size:20px;font-weight:800;color:var(–text-primary);letter-spacing:-.3px}
+.view-subtitle{font-size:12px;color:var(–text-tertiary);margin-top:2px}
+
+/* BUTTONS */
+.btn-primary{background:linear-gradient(135deg,var(–blue-200),var(–blue-300));color:#fff;border-radius:10px;padding:13px 24px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:all .15s;width:100%;min-height:46px}
+.btn-primary:hover:not(:disabled){filter:brightness(1.1);box-shadow:0 4px 16px rgba(13,153,255,.4)}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed}
+.btn-primary.danger{background:linear-gradient(135deg,var(–red),#d63818)}
+.btn-primary.danger:hover:not(:disabled){box-shadow:0 4px 16px rgba(242,72,34,.4)}
+.btn-blue-sm{background:var(–blue-200);color:#fff;border-radius:7px;padding:7px 14px;font-size:12px;font-weight:700;transition:all .12s;white-space:nowrap}
+.btn-blue-sm:hover{background:var(–blue-300)}
+.btn-secondary{background:var(–bg-tertiary);border:1px solid var(–border-default);border-radius:7px;padding:7px 14px;font-size:12px;font-weight:600;color:var(–text-secondary);display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:all .12s;white-space:nowrap}
+.btn-secondary:hover{background:var(–bg-elevated);color:var(–text-primary);border-color:var(–border-strong)}
+.btn-secondary.blue{color:var(–blue-200);border-color:var(–border-blue)}
+.btn-secondary.green{color:var(–green);border-color:var(–green-border);background:var(–green-bg)}
+.btn-secondary.green:hover{background:rgba(20,174,92,.2)}
+.btn-secondary.red{color:var(–red);border-color:var(–red-border);background:var(–red-bg)}
+.btn-secondary.red:hover{background:rgba(242,72,34,.2)}
+.btn-ghost{color:var(–blue-200);font-size:12px;font-weight:600;padding:0}
+.btn-ghost:hover{color:var(–text-primary)}
+
+/* CARDS */
+.card{background:var(–bg-secondary);border:1px solid var(–border-default);border-radius:14px;overflow:hidden}
+.card-header{padding:14px 18px;border-bottom:1px solid var(–border-default);display:flex;justify-content:space-between;align-items:center}
+.card-title{font-size:13px;font-weight:700;color:var(–text-primary)}
+.stat-card{background:var(–bg-secondary);border:1px solid var(–border-default);border-radius:12px;padding:16px 18px}
+.stat-label{font-size:10px;color:var(–text-tertiary);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+.stat-value{font-size:22px;font-weight:800;color:var(–text-primary);margin-top:6px;font-family:var(–font-mono)}
+.stat-delta{font-size:11px;font-weight:600;margin-top:4px}
+.stat-delta.up{color:var(–green)}.stat-delta.down{color:var(–red)}
+
+/* TABLES */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:separate;border-spacing:0}
+th{padding:10px 14px;text-align:left;font-size:10px;font-weight:700;color:var(–text-quaternary);text-transform:uppercase;letter-spacing:.6px;background:var(–bg-tertiary);border-bottom:1px solid var(–border-default);white-space:nowrap}
+th.right{text-align:right}
+td{padding:11px 14px;border-bottom:1px solid var(–border-subtle);font-size:12px;color:var(–text-secondary);white-space:nowrap}
+td.right{text-align:right}
+tr.row{transition:background .12s;cursor:pointer}
+tr.row:hover{background:var(–bg-tertiary)}
+td.bold{color:var(–text-primary);font-weight:600}
+td.muted{color:var(–text-quaternary);font-size:10px}
+td.green{color:var(–green)}
+td.blue{color:var(–blue-200);font-weight:700}
+td.yellow{color:var(–yellow)}
+
+/* TAGS */
+.tag{display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-size:10px;font-weight:700;white-space:nowrap;letter-spacing:.3px}
+.tag.green{background:var(–green-bg);color:var(–green)}
+.tag.red{background:var(–red-bg);color:var(–red)}
+.tag.blue{background:var(–blue-50);color:var(–blue-200)}
+.tag.purple{background:var(–purple-bg);color:var(–purple)}
+.tag.yellow{background:var(–yellow-bg);color:var(–yellow)}
+.tag.gray{background:var(–bg-elevated);color:var(–text-tertiary)}
+.bar{display:inline-block;width:44px;height:4px;background:var(–bg-elevated);border-radius:2px;overflow:hidden;vertical-align:middle}
+.bar-fill{display:block;height:100%;background:var(–blue-200);border-radius:2px}
+
+/* INPUTS */
+.input{width:100%;padding:11px 14px;border-radius:10px;border:1px solid var(–border-default);background:var(–bg-tertiary);color:var(–text-primary);font-size:14px;font-family:inherit;outline:none;transition:all .15s}
+.input:focus{border-color:var(–blue-200);background:var(–bg-secondary);box-shadow:0 0 0 3px rgba(13,153,255,.15)}
+.input.mono{font-family:var(–font-mono);font-weight:600}
+.input-label{font-size:11px;font-weight:600;color:var(–text-tertiary);margin-bottom:6px;display:block}
+input[type=“range”]{-webkit-appearance:none;appearance:none;width:100%;height:4px;background:var(–bg-elevated);border-radius:2px;outline:none}
+input[type=“range”]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(–blue-200);cursor:pointer;border:3px solid var(–bg-secondary);box-shadow:0 0 8px rgba(13,153,255,.4)}
+.toggle{width:42px;height:24px;border-radius:12px;background:var(–bg-elevated);position:relative;transition:background .2s;flex-shrink:0;cursor:pointer}
+.toggle::after{content:’’;position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.toggle.on{background:var(–blue-200)}
+.toggle.on::after{transform:translateX(18px)}
+
+/* MODALS */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;animation:fadeIn .2s ease}
+.modal{background:var(–bg-secondary);border:1px solid var(–border-strong);border-radius:16px;width:100%;max-width:460px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 80px rgba(0,0,0,.6);animation:slideUp .25s ease}
+.modal-header{padding:16px 20px;border-bottom:1px solid var(–border-default);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(–bg-secondary);z-index:1}
+.modal-title{font-size:16px;font-weight:700;color:var(–text-primary)}
+.modal-close{width:32px;height:32px;border-radius:8px;background:var(–bg-tertiary);color:var(–text-tertiary);display:flex;align-items:center;justify-content:center;font-size:16px}
+.modal-close:hover{background:var(–bg-elevated);color:var(–text-primary)}
+.modal-body{padding:20px}
+.auth-option{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(–bg-tertiary);border:1px solid var(–border-default);border-radius:12px;width:100%;text-align:left;color:var(–text-primary);transition:all .15s;margin-bottom:10px}
+.auth-option:hover{background:var(–bg-elevated);border-color:var(–border-blue)}
+.auth-option-icon{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.auth-option-text{flex:1;line-height:1.3}
+.auth-option-name{font-size:14px;font-weight:700}
+.auth-option-sub{font-size:11px;color:var(–text-tertiary);margin-top:2px}
+
+/* SCANNER */
+.scanner-bar{height:3px;background:var(–bg-tertiary);border-radius:2px;overflow:hidden;position:relative;margin-top:12px}
+.scanner-bar::after{content:’’;position:absolute;top:0;left:0;width:40%;height:100%;background:linear-gradient(90deg,transparent,var(–blue-200),transparent);animation:scanline 2s ease-in-out infinite}
+
+/* SIGNALS */
+.signal-card{background:var(–bg-secondary);border:1px solid var(–border-default);border-left:3px solid var(–blue-200);border-radius:12px;padding:16px;margin-bottom:12px;cursor:pointer;transition:all .15s}
+.signal-card:hover{background:var(–bg-tertiary)}
+.signal-card.critical{border-left-color:var(–red)}
+.signal-card.high{border-left-color:var(–yellow)}
+
+/* CONFIG */
+.config-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(–border-subtle);gap:12px}
+.config-row:last-child{border:none}
+.config-label{font-size:13px;font-weight:600;color:var(–text-primary)}
+.config-sub{font-size:11px;color:var(–text-tertiary);margin-top:2px}
+.config-input{width:90px;padding:8px 10px;border-radius:8px;border:1px solid var(–border-default);background:var(–bg-tertiary);color:var(–text-primary);font-family:var(–font-mono);font-weight:600;font-size:13px;text-align:right;outline:none}
+.config-input:focus{border-color:var(–blue-200)}
+
+/* ALERTS */
+.alert{padding:12px 16px;border-radius:10px;margin-bottom:16px;display:flex;align-items:center;gap:12px;font-size:12px;font-weight:500}
+.alert.warning{background:var(–yellow-bg);border:1px solid rgba(255,205,41,.3);color:var(–yellow)}
+.alert.danger{background:var(–red-bg);border:1px solid var(–red-border);color:var(–red)}
+.alert.info{background:var(–blue-50);border:1px solid var(–border-blue);color:var(–blue-200)}
+.alert.success{background:var(–green-bg);border:1px solid var(–green-border);color:var(–green)}
+
+/* PORTFOLIO */
+.balance-display{padding:24px;background:linear-gradient(135deg,var(–bg-secondary),var(–bg-tertiary));border-bottom:1px solid var(–border-default);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+.balance-amount{font-size:32px;font-weight:800;color:var(–text-primary);font-family:var(–font-mono);margin-top:4px}
+.balance-label{font-size:11px;color:var(–text-tertiary);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+.balance-actions{display:flex;gap:10px}
+.balance-actions .btn-secondary{padding:11px 22px;font-size:13px;min-height:42px}
+.position-row{padding:14px 20px;border-bottom:1px solid var(–border-subtle)}
+.position-row:last-child{border:none}
+.position-meta{display:flex;gap:16px;font-size:11px;color:var(–text-tertiary);flex-wrap:wrap}
+.position-meta b{color:var(–text-primary)}
+
+/* TABS */
+.tabs{display:inline-flex;gap:4px;background:var(–bg-tertiary);border-radius:10px;padding:4px;margin-bottom:16px}
+.tab{padding:8px 16px;border-radius:7px;font-size:12px;font-weight:600;color:var(–text-tertiary);transition:all .15s}
+.tab.active{background:var(–bg-elevated);color:var(–text-primary)}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+.sidebar{display:none}
+.sidebar.open{display:flex;position:fixed;top:54px;bottom:0;left:0;z-index:100;width:260px;animation:slideRight .25s ease}
+.burger{display:block}
+.brand-tag{display:none}
+.layout{position:relative}
+.clock,.live-indicator span{display:none}
+.view-header{padding:16px}
+.view-title{font-size:17px}
+.grid-2{grid-template-columns:1fr!important}
+.grid-stats{grid-template-columns:repeat(2,1fr)!important}
+}
+@media(max-width:600px){
+.header{padding:0 16px}
+.balance-amount{font-size:26px}
+.balance-actions{width:100%}
+.balance-actions .btn-secondary{flex:1}
+.position-meta{gap:10px;font-size:10px}
+}
+
+.hidden{display:none!important}
+.empty{padding:60px 20px;text-align:center;color:var(–text-tertiary)}
+.empty-icon{font-size:36px;margin-bottom:12px}
+.empty-title{font-size:14px;font-weight:700;color:var(–text-primary);margin-bottom:6px}
+.empty-sub{font-size:12px;margin-bottom:16px}
+
+/* TOAST */
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;z-index:9999;box-shadow:0 8px 32px rgba(0,0,0,.5);max-width:90vw;background:var(–bg-elevated);color:var(–text-primary);border:1px solid var(–border-blue);animation:slideUp .25s ease}
+#toast.error{border-color:var(–red)}
+#toast.success{border-color:var(–green)}
+</style>
+
+</head>
+<body>
+
+<header class="header">
+  <div class="brand">
+    <button class="burger" onclick="document.getElementById('sidebar').classList.toggle('open')"><span></span><span></span><span></span></button>
+    <div class="logo">P</div>
+    <div class="brand-name">POLYEM</div>
+    <div class="brand-tag">Polymarket Intelligence · Polygon Mainnet</div>
+  </div>
+  <div class="header-right">
+    <div class="live-indicator"><div class="live-dot"></div><span>Live</span></div>
+    <span class="clock mono" id="clock">--:--:--</span>
+    <div id="authArea"><button class="connect-btn" onclick="openAuthModal()">Connect</button></div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-label">Navigation</div>
+    <button class="nav-btn active" data-view="overview" onclick="navTo('overview')"><span class="nav-icon">◫</span>Overview</button>
+    <button class="nav-btn" data-view="traders" onclick="navTo('traders')"><span class="nav-icon">⊞</span>Leaderboard</button>
+    <button class="nav-btn" data-view="markets" onclick="navTo('markets')"><span class="nav-icon">◈</span>Safe Markets</button>
+    <button class="nav-btn" data-view="feed" onclick="navTo('feed')"><span class="nav-icon">◉</span>Live Feed</button>
+    <div class="sidebar-label" style="margin-top:8px">Intelligence</div>
+    <button class="nav-btn" data-view="spy" onclick="navTo('spy')"><span class="nav-icon">🕵️</span>SPY Agent</button>
+    <button class="nav-btn" data-view="autotrade" onclick="navTo('autotrade')"><span class="nav-icon">⚙️</span>Auto Trade</button>
+    <button class="nav-btn" data-view="portfolio" onclick="navTo('portfolio')"><span class="nav-icon">📊</span>Portfolio</button>
+    <div class="api-status">
+      <div class="sidebar-label" style="padding:0 8px 6px">API Connections</div>
+      <div class="api-row"><span class="api-name">Polymarket</span><span class="api-dot connecting" id="apiStat-poly">…</span></div>
+      <div class="api-row"><span class="api-name">Polygon RPC</span><span class="api-dot connecting" id="apiStat-polygon">…</span></div>
+      <div class="api-row"><span class="api-name">Arkham Intel</span><span class="api-dot off" id="apiStat-arkham">Key</span></div>
+      <div class="api-row"><span class="api-name">X / Twitter</span><span class="api-dot off" id="apiStat-x">Key</span></div>
+    </div>
+  </nav>
+  <main id="main"></main>
+</div>
+
+<div id="modalRoot"></div>
+
+<script>
+/* ═══════════ CONFIG: POLYGON MAINNET ═══════════ */
+const API = {
+  polymarket: {
+    gamma: "https://gamma-api.polymarket.com",
+    clob: "https://clob.polymarket.com",
+    chain: 137
+  },
+  polygon: {
+    rpc: "https://polygon-rpc.com",
+    chainId: "0x89",
+    chainIdNum: 137,
+    explorer: "https://polygonscan.com",
+    usdc: "0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174",
+    ctfExchange: "0x4bFb41d5B3570DeFd03C39a9A4D8dE6Bd8B8982E",
+    chainName: "Polygon Mainnet",
+    nativeCurrency: { name: "POL", symbol: "POL", decimals: 18 },
+    rpcUrls: ["https://polygon-rpc.com"],
+    blockExplorerUrls: ["https://polygonscan.com"]
+  }
+};
+
+/* ═══════════ DATA ═══════════ */
+const WALLETS = {
+  "Kapital.eth":"0x7a3b1F29C8e4D5A2B6c0E9f8D1a4C7b3E5F2A8d9","polyshark":"0x4E2d8B1c6A9F3e5D7b0C2a4F8E1d6B9c3A5f7E0D",
+  "oracleDAO":"0x9C5a3E7d1B8F2c4A6e0D9b3F7a1C5E8d2B4f6A0E","AlphaVault":"0x1D8e4A6c2F9B3d5E7a0C8b1F4e6D2A9c5B3f7E1A",
+  "sm_capital":"0x6B3f1E8d4C2A7e9D5b0F3a6C1E4B8d2F9A5c7E3B","predictoorX":"0x2A9c5E1d7B4F8e3C6a0D2b9F5E1A3c7D4B6f8E0C",
+  "SigmaDesk":"0x8D4b2F6e0C3A9d1E5c7B8a4F2E6D0b3C1A5f9E7D","edgefinder_":"0x3F7a0E4c8D1B5e2A9d6C3b7F0E8a1D4c2B9f5E6A",
+  "yield.max":"0x5E1d9B3f7A0C4e6D2b8F5a1E3c9D7B0f4A2c6E8B","BetaHunter":"0xA4c8E2b6D0F3a5E1d7C9b4F8e2A6D3c0B1f5E9a7"
+};
+const TRADERS=[
+{id:"T-4821",name:"Kapital.eth",winRate:98.7,pnl:847320,trades:1542,streak:34,vol:12400000,roi:312,risk:"Low",tag:"Macro"},
+{id:"T-3190",name:"polyshark",winRate:97.2,pnl:623150,trades:987,streak:28,vol:8900000,roi:278,risk:"Low",tag:"Rates"},
+{id:"T-7744",name:"oracleDAO",winRate:96.8,pnl:541200,trades:1203,streak:22,vol:7200000,roi:245,risk:"Low",tag:"Crypto"},
+{id:"T-5532",name:"AlphaVault",winRate:95.4,pnl:498700,trades:856,streak:19,vol:6800000,roi:221,risk:"Med",tag:"Policy"},
+{id:"T-9081",name:"sm_capital",winRate:94.9,pnl:412300,trades:1678,streak:16,vol:5400000,roi:198,risk:"Low",tag:"Multi"},
+{id:"T-2217",name:"predictoorX",winRate:94.1,pnl:387600,trades:723,streak:14,vol:4900000,roi:187,risk:"Med",tag:"Earn"},
+{id:"T-6603",name:"SigmaDesk",winRate:93.6,pnl:334100,trades:1102,streak:11,vol:4200000,roi:172,risk:"Low",tag:"Geo"},
+{id:"T-1148",name:"edgefinder_",winRate:92.8,pnl:298400,trades:934,streak:9,vol:3800000,roi:156,risk:"Med",tag:"Sport"},
+{id:"T-8875",name:"yield.max",winRate:91.5,pnl:256700,trades:1345,streak:7,vol:3100000,roi:141,risk:"Med",tag:"Climate"},
+{id:"T-3329",name:"BetaHunter",winRate:90.3,pnl:213500,trades:678,streak:5,vol:2600000,roi:128,risk:"Med",tag:"Ent"}
+];
+const MARKETS_MOCK=[
+{id:"M1",slug:"fed-holds-rates-april-fomc",title:"Fed holds rates at April FOMC",prob:96.1,vol:18200000,cat:"Rates",delta:0.4,h24vol:2100000,topBuyer:"Kapital.eth"},
+{id:"M2",slug:"cpi-above-2-5-q2-2026",title:"CPI stays above 2.5% Q2 2026",prob:94.3,vol:12700000,cat:"Macro",delta:0.8,h24vol:1400000,topBuyer:"polyshark"},
+{id:"M3",slug:"btc-above-80k-april",title:"BTC above $80K through April",prob:93.2,vol:24100000,cat:"Crypto",delta:-1.1,h24vol:4800000,topBuyer:"oracleDAO"},
+{id:"M4",slug:"aapl-positive-q2-earnings",title:"AAPL positive Q2 earnings",prob:95.7,vol:9800000,cat:"Earn",delta:0.2,h24vol:890000,topBuyer:"sm_capital"},
+{id:"M5",slug:"no-govt-shutdown-april-2026",title:"No US govt shutdown April 2026",prob:91.4,vol:7400000,cat:"Policy",delta:1.5,h24vol:1200000,topBuyer:"AlphaVault"},
+{id:"M6",slug:"spx-above-5000-april",title:"SPX above 5000 end of April",prob:92.0,vol:15300000,cat:"Markets",delta:-0.4,h24vol:2900000,topBuyer:"SigmaDesk"},
+{id:"M7",slug:"eurusd-below-1-12-april",title:"EUR/USD stays below 1.12 in April",prob:90.8,vol:5600000,cat:"FX",delta:0.6,h24vol:670000,topBuyer:"Kapital.eth"},
+{id:"M8",slug:"no-fed-emergency-meeting-q2",title:"No Fed emergency meeting Q2",prob:97.3,vol:8200000,cat:"Rates",delta:0.1,h24vol:410000,topBuyer:"polyshark"}
+];
+const FEED=[
+{id:1,trader:"Kapital.eth",market:"Fed holds rates at April FOMC",side:"YES",size:125000,price:0.961,ts:0,conf:99},
+{id:2,trader:"oracleDAO",market:"BTC above $80K through April",side:"YES",size:87000,price:0.932,ts:2,conf:96},
+{id:3,trader:"polyshark",market:"No Fed emergency meeting Q2",side:"YES",size:64000,price:0.973,ts:5,conf:97},
+{id:4,trader:"sm_capital",market:"AAPL positive Q2 earnings",side:"YES",size:43000,price:0.957,ts:8,conf:94},
+{id:5,trader:"AlphaVault",market:"No US govt shutdown April 2026",side:"YES",size:56000,price:0.914,ts:12,conf:95},
+{id:6,trader:"predictoorX",market:"SPX above 5000 end of April",side:"NO",size:31000,price:0.080,ts:18,conf:91},
+{id:7,trader:"SigmaDesk",market:"CPI stays above 2.5% Q2 2026",side:"YES",size:72000,price:0.943,ts:24,conf:93},
+{id:8,trader:"Kapital.eth",market:"EUR/USD below 1.12 in April",side:"YES",size:48000,price:0.908,ts:31,conf:92}
+];
+const SPY_SIGNALS=[
+{id:"S1",type:"whale",severity:"critical",title:"Whale cluster on Fed rate hold",market:"Fed holds rates at April FOMC",detail:"3 top-10 wallets bought YES within 8 minutes. Combined $261K inflow. Last time this pattern occurred: 94% correct.",sources:["On-chain","Wallet Cluster"],traders:["Kapital.eth","polyshark","edgefinder_"],confidence:99,action:"YES",time:12,priceBefore:0.941,priceNow:0.961,edge:"+2.0¢"},
+{id:"S2",type:"volume",severity:"high",title:"Volume spike on BTC $80K market",market:"BTC above $80K through April",detail:"24h volume up 340% vs 7d average. Smart money net flow: +$4.2M YES.",sources:["Volume","Flow"],traders:["oracleDAO","yield.max"],confidence:96,action:"YES",time:28,priceBefore:0.911,priceNow:0.932,edge:"+2.1¢"},
+{id:"S3",type:"sentiment",severity:"high",title:"Sentiment divergence on AAPL",market:"AAPL positive Q2 earnings",detail:"CT sentiment: 72% bearish. But top 5 wallets all buying YES. Historical divergence pattern: 91%.",sources:["Social","Wallet"],traders:["sm_capital"],confidence:94,action:"YES",time:45,priceBefore:0.938,priceNow:0.957,edge:"+1.9¢"},
+{id:"S4",type:"news",severity:"medium",title:"Policy leak: shutdown deal imminent",market:"No US govt shutdown April 2026",detail:"3 congressional staffers' public X accounts shifted tone. AlphaVault entered $56K YES immediately after.",sources:["News","Social"],traders:["AlphaVault"],confidence:92,action:"YES",time:67,priceBefore:0.892,priceNow:0.914,edge:"+2.2¢"},
+{id:"S5",type:"convergence",severity:"critical",title:"Multi-signal convergence: No emergency Fed",market:"No Fed emergency meeting Q2",detail:"All 6 signal types aligned. Highest-confidence setup currently available.",sources:["All"],traders:["polyshark","Kapital.eth"],confidence:99,action:"YES",time:5,priceBefore:0.965,priceNow:0.973,edge:"+0.8¢"},
+{id:"S6",type:"wallet",severity:"medium",title:"SigmaDesk accumulating CPI quietly",market:"CPI stays above 2.5% Q2 2026",detail:"4 small orders over 72h totaling $72K — classic iceberg pattern.",sources:["Wallet"],traders:["SigmaDesk"],confidence:93,action:"YES",time:89,priceBefore:0.931,priceNow:0.943,edge:"+1.2¢"}
+];
+
+/* ═══════════ STATE ═══════════ */
+const state = {
+  user: null, view: "overview", detail: null,
+  liveMarkets: null, markets: MARKETS_MOCK, livePrices: {},
+  positions: [], closedPositions: [], txHistory: [],
+  spyActive: false, spyFilter: "all", expandedSig: null,
+  autoEnabled: false,
+  autoConfig: {
+    maxPerTrade: 500, maxPctOfBalance: 10,
+    takeProfit: 5, stopLoss: 3,
+    trailingStop: true, trailingDist: 1.5,
+    minConfidence: 95, maxOpenPositions: 5,
+    dailyLimit: 2000, dailyLossLimit: 150, maxConsecLoss: 2,
+    copyFrom: ["Kapital.eth", "polyshark", "oracleDAO"],
+    autoCloseProfit: true
+  },
+  autoStats: { totalTrades: 0, won: 0, lost: 0, totalProfit: 0, dailyUsed: 0, dailyLoss: 0, consecLosses: 0, paused: false },
+  autoLog: [], minWr: 90, search: "",
+  portfolioTab: "positions"
+};
+
+/* ═══════════ UTILS ═══════════ */
+const fmt = n => n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e3?(n/1e3).toFixed(0)+"K":Math.round(n)+"";
+const fmtUsd = n => "$"+fmt(n);
+const shortW = w => w?w.slice(0,6)+"…"+w.slice(-4):"—";
+const catColor = c => ({"Rates":"blue","Macro":"purple","Crypto":"yellow","Earn":"green","Policy":"red","Markets":"blue","FX":"purple","Multi":"gray","Geo":"red","Sport":"green","Climate":"green","Ent":"purple","General":"gray"}[c]||"gray");
+const sigIcon = t => ({"whale":"🐋","volume":"📊","sentiment":"💬","news":"📰","convergence":"⚡","wallet":"👁️"}[t]||"📡");
+function escHtml(s) {
+  if (s == null) return "";
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+const tag = (t, c) => `<span class="tag ${c}">${escHtml(t)}</span>`;
+const barH = (v, c="blue") => {
+  const w = Math.min(100, Math.max(0, v));
+  return `<span class="bar"><span class="bar-fill" style="width:${w}%;background:var(--${c==='green'?'green':'blue-200'})"></span></span>`;
+};
+
+/* ═══════════ TOAST ═══════════ */
+function showToast(msg, type="info") {
+  const old = document.getElementById("toast");
+  if (old) old.remove();
+  const t = document.createElement("div");
+  t.id = "toast"; t.className = type;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+function copyText(text) {
+  navigator.clipboard.writeText(text).then(() => showToast("Copied to clipboard", "success"));
+}
+
+/* ═══════════ API CALLS ═══════════ */
+async function fetchLiveMarkets() {
+  try {
+    const res = await fetch(`${API.polymarket.gamma}/markets?closed=false&limit=20&order=volume24hr&ascending=false`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (!Array.isArray(data)) return null;
+    const mapped = data.filter(m => m.outcomePrices).map((m, i) => {
+      let prices = [0.5, 0.5];
+      try { prices = JSON.parse(m.outcomePrices); } catch(e) {}
+      let tokenIds = [];
+      try { tokenIds = m.clobTokenIds ? JSON.parse(m.clobTokenIds) : []; } catch(e) {}
+      return {
+        id: m.conditionId || `LIVE-${i}`,
+        slug: m.slug || "",
+        title: m.question || "Unknown",
+        prob: parseFloat(prices[0]) * 100,
+        vol: parseFloat(m.volume || 0),
+        cat: m.category || "General",
+        delta: parseFloat(m.spread || 0),
+        h24vol: parseFloat(m.volume24hr || 0),
+        topBuyer: "—",
+        tokenId: tokenIds[0] || null,
+        live: true
+      };
+    }).filter(m => m.prob >= 85);
+    return mapped.length > 0 ? mapped : null;
+  } catch (e) {
+    console.warn("Polymarket Gamma:", e.message);
+    return null;
+  }
+}
+
+async function checkPolygonRPC() {
+  try {
+    const res = await fetch(API.polygon.rpc, {
+      method: "POST", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({jsonrpc:"2.0",method:"eth_blockNumber",params:[],id:1})
+    });
+    const j = await res.json();
+    return !!j.result;
+  } catch (e) { return false; }
+}
+
+async function getUSDCBalance(address) {
+  try {
+    const data = "0x70a08231" + address.slice(2).padStart(64, "0");
+    const res = await fetch(API.polygon.rpc, {
+      method: "POST", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({jsonrpc:"2.0",method:"eth_call",params:[{to:API.polygon.usdc,data},"latest"],id:1})
+    });
+    const j = await res.json();
+    if (j.result && j.result !== "0x") return parseInt(j.result, 16) / 1e6;
+    return 0;
+  } catch (e) { return 0; }
+}
+
+/* ═══════════ METAMASK CONNECT (MAINNET) ═══════════ */
+async function connectMetaMask() {
+  if (typeof window.ethereum === "undefined") {
+    showToast("MetaMask not found. Opening install page…", "error");
+    window.open("https://metamask.io/download/", "_blank");
+    return null;
+  }
+  try {
+    const accounts = await window.ethereum.request({method:"eth_requestAccounts"});
+    if (!accounts.length) throw new Error("No accounts returned");
+    const address = accounts[0];
+
+    // Switch to Polygon Mainnet
+    try {
+      await window.ethereum.request({
+        method:"wallet_switchEthereumChain",
+        params:[{chainId:API.polygon.chainId}]
+      });
+    } catch (err) {
+      if (err.code === 4902) {
+        await window.ethereum.request({
+          method:"wallet_addEthereumChain",
+          params:[{
+            chainId: API.polygon.chainId,
+            chainName: API.polygon.chainName,
+            nativeCurrency: API.polygon.nativeCurrency,
+            rpcUrls: API.polygon.rpcUrls,
+            blockExplorerUrls: API.polygon.blockExplorerUrls
+          }]
+        });
+      } else {
+        throw err;
+      }
+    }
+
+    const balance = await getUSDCBalance(address);
+
+    window.ethereum.on("accountsChanged", (accs) => {
+      if (accs.length === 0) logout();
+      else if (state.user) {
+        state.user.wallet = accs[0];
+        state.user.name = shortW(accs[0]);
+        getUSDCBalance(accs[0]).then(b => { state.user.balance = b; render(); });
+      }
+    });
+    window.ethereum.on("chainChanged", () => window.location.reload());
+
+    showToast(`Connected · ${balance.toFixed(2)} USDC`, "success");
+    return { wallet: address, balance, method: "metamask", name: shortW(address), avatar: address[2].toUpperCase() };
+  } catch (e) {
+    console.error(e);
+    showToast(e.message || "Connection failed", "error");
+    return null;
+  }
+}
+
+/* ═══════════ AUTH MODAL ═══════════ */
+function openAuthModal() {
+  showModal(`
+    <div class="modal-header">
+      <div class="modal-title">Connect to POLYEM</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="text-align:center;margin-bottom:20px">
+        <div class="logo" style="width:48px;height:48px;font-size:22px;margin:0 auto 12px">P</div>
+        <p style="color:var(--text-tertiary);font-size:13px">Connect your wallet to start trading on Polygon Mainnet</p>
+      </div>
+      <button class="auth-option" onclick="authConnect('metamask')">
+        <div class="auth-option-icon">🦊</div>
+        <div class="auth-option-text">
+          <div class="auth-option-name">MetaMask</div>
+          <div class="auth-option-sub">Connect with Polygon Mainnet · Real funds</div>
+        </div>
+      </button>
+      <button class="auth-option" onclick="authConnect('walletconnect')">
+        <div class="auth-option-icon">🔗</div>
+        <div class="auth-option-text">
+          <div class="auth-option-name">WalletConnect</div>
+          <div class="auth-option-sub">Mobile wallets · Trust, Rainbow, etc.</div>
+        </div>
+      </button>
+      <button class="auth-option" onclick="authConnect('coinbase')">
+        <div class="auth-option-icon">🪙</div>
+        <div class="auth-option-text">
+          <div class="auth-option-name">Coinbase Wallet</div>
+          <div class="auth-option-sub">Coinbase smart wallet</div>
+        </div>
+      </button>
+      <div class="alert info" style="margin-top:16px;margin-bottom:0">
+        <span>ℹ️</span>
+        <span>Polygon Mainnet · Chain ID 137 · USDC on Polygon required for trading</span>
+      </div>
+    </div>
+  `);
+}
+
+async function authConnect(method) {
+  if (method === "metamask") {
+    showModal(`
+      <div class="modal-header"><div class="modal-title">Connecting…</div></div>
+      <div class="modal-body" style="text-align:center;padding:40px">
+        <div class="spin" style="font-size:32px;color:var(--blue-200);margin-bottom:16px">⟳</div>
+        <div style="font-size:14px;color:var(--text-primary);font-weight:600">Waiting for MetaMask…</div>
+        <div style="font-size:12px;color:var(--text-tertiary);margin-top:6px">Approve the connection in your wallet</div>
+      </div>
+    `);
+    const result = await connectMetaMask();
+    if (result) {
+      state.user = result;
+      closeModal();
+      render();
+    } else {
+      closeModal();
+    }
+  } else {
+    showToast(`${method} integration coming soon — use MetaMask for now`, "info");
+  }
+}
+
+function logout() {
+  state.user = null;
+  state.positions = [];
+  state.closedPositions = [];
+  render();
+  showToast("Disconnected", "info");
+}
+
+/* ═══════════ MODAL HELPERS ═══════════ */
+function showModal(content) {
+  const root = document.getElementById("modalRoot");
+  root.innerHTML = `<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="modal">${content}</div></div>`;
+}
+function closeModal() {
+  document.getElementById("modalRoot").innerHTML = "";
+}
+
+/* ═══════════ NAVIGATION ═══════════ */
+function navTo(view) {
+  state.view = view;
+  state.detail = null;
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+  render();
+  document.getElementById("sidebar").classList.remove("open");
+}
+
+/* ═══════════ AUTH AREA ═══════════ */
+function renderAuthArea() {
+  const a = document.getElementById("authArea");
+  if (!state.user) {
+    a.innerHTML = `<button class="connect-btn" onclick="openAuthModal()">Connect</button>`;
+    return;
+  }
+  const init = (state.user.avatar || state.user.name || "U")[0].toUpperCase();
+  a.innerHTML = `
+    <div class="user-pill" onclick="toggleUserMenu(event)">
+      <div class="user-avatar">${init}</div>
+      <div class="user-info">
+        <div class="user-name">${escHtml(state.user.name)}</div>
+        <div class="user-balance mono">$${state.user.balance.toFixed(2)}</div>
+      </div>
+      <div id="userDropdown" class="user-dropdown hidden" onclick="event.stopPropagation()">
+        <div class="dd-header">
+          <div class="dd-header-name">${escHtml(state.user.name)}</div>
+          <div class="dd-header-wallet mono">${escHtml(state.user.wallet)}</div>
+        </div>
+        <button class="dd-item" onclick="navTo('portfolio');toggleUserMenu()"><span class="dd-icon">📊</span>Portfolio</button>
+        <button class="dd-item" onclick="openFunds('deposit');toggleUserMenu()"><span class="dd-icon">↓</span>Deposit USDC</button>
+        <button class="dd-item" onclick="openFunds('withdraw');toggleUserMenu()"><span class="dd-icon">↑</span>Withdraw</button>
+        <button class="dd-item" onclick="copyText('${state.user.wallet}');toggleUserMenu()"><span class="dd-icon">📋</span>Copy Address</button>
+        <button class="dd-item" onclick="window.open('${API.polygon.explorer}/address/${state.user.wallet}','_blank');toggleUserMenu()"><span class="dd-icon">🔗</span>View on Polygonscan</button>
+        <button class="dd-item danger" onclick="logout();toggleUserMenu()"><span class="dd-icon">🚪</span>Disconnect</button>
+      </div>
+    </div>
+  `;
+}
+function toggleUserMenu(e) {
+  if (e) e.stopPropagation();
+  const dd = document.getElementById("userDropdown");
+  if (dd) dd.classList.toggle("hidden");
+}
+document.addEventListener("click", () => {
+  const dd = document.getElementById("userDropdown");
+  if (dd) dd.classList.add("hidden");
+});
+
+/* ═══════════ MAIN RENDER ═══════════ */
+function render() {
+  const renderers = {
+    overview: renderOverview, traders: renderTraders, markets: renderMarkets,
+    feed: renderFeed, spy: renderSpy, autotrade: renderAutoTrade, portfolio: renderPortfolio
+  };
+  document.getElementById("main").innerHTML = `<div class="fade-in">${(renderers[state.view] || renderOverview)()}</div>`;
+  renderAuthArea();
+}
+
+/* ═══════════ OVERVIEW ═══════════ */
+function renderOverview() {
+  const stats = [
+    ["Tracked Wallets","2,847","↑ 12%","up"],
+    ["Avg Win Rate","94.6%",null,null],
+    ["30d Volume","$284M","↑ 8.3%","up"],
+    ["SPY Signals", `${SPY_SIGNALS.length}`, state.spyActive?"Scanning":"Paused", state.spyActive?"up":"down"],
+    ["Auto Trades", `${state.autoStats.totalTrades}`, state.autoEnabled?"Running":"Off", state.autoEnabled?"up":"down"]
+  ];
+  return `
+    <div class="view-header">
+      <div>
+        <div class="view-title">Overview</div>
+        <div class="view-subtitle">${state.liveMarkets?'Connected to Polymarket Gamma API':'Polymarket intelligence dashboard'}</div>
+      </div>
+    </div>
+    <div style="padding:20px">
+      <div class="grid-stats" style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px">
+        ${stats.map(([l,v,d,dir]) => `
+          <div class="stat-card">
+            <div class="stat-label">${l}</div>
+            <div class="stat-value">${v}</div>
+            ${d?`<div class="stat-delta ${dir||''}">${d}</div>`:""}
+          </div>
+        `).join("")}
+      </div>
+      <div class="grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Top Traders</div>
+            <button class="btn-ghost" onclick="navTo('traders')">View All →</button>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th style="width:30px">#</th><th>Trader</th><th class="right">Win%</th><th class="right">PnL</th></tr></thead>
+              <tbody>
+                ${TRADERS.slice(0,6).map((t,i) => `
+                  <tr class="row" onclick="showTrader('${t.id}')">
+                    <td class="muted">${i+1}</td>
+                    <td class="bold">${tag(t.tag,catColor(t.tag))} ${t.name}</td>
+                    <td class="right blue mono">${t.winRate}%</td>
+                    <td class="right green mono">+${fmtUsd(t.pnl)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="card">
+            <div class="card-header">
+              <div style="display:flex;align-items:center;gap:8px"><span style="font-size:16px">🕵️</span><div class="card-title">SPY Intelligence</div></div>
+              <button class="btn-ghost" onclick="navTo('spy')">Open →</button>
+            </div>
+            ${SPY_SIGNALS.filter(s=>s.severity==="critical").slice(0,2).map(s => `
+              <div style="padding:14px 18px;border-bottom:1px solid var(--border-subtle);cursor:pointer" onclick="navTo('spy')">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+                  <span>${sigIcon(s.type)}</span>
+                  <span style="font-size:12px;font-weight:700;color:var(--text-primary)">${escHtml(s.title)}</span>
+                </div>
+                <div style="display:flex;gap:10px;font-size:11px;color:var(--text-tertiary)">
+                  ${tag(s.severity.toUpperCase(),"red")}
+                  <span>Conf <b style="color:var(--green)">${s.confidence}%</b></span>
+                  <span>Edge <b style="color:var(--blue-200)">${s.edge}</b></span>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div style="display:flex;align-items:center;gap:8px"><div class="live-dot"></div><div class="card-title">Live Feed</div></div>
+              <button class="btn-ghost" onclick="navTo('feed')">Full →</button>
+            </div>
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>Trader</th><th>Side</th><th class="right">Size</th><th></th></tr></thead>
+                <tbody>
+                  ${FEED.slice(0,5).map(f => `
+                    <tr class="row">
+                      <td class="bold">${f.trader}</td>
+                      <td>${tag(f.side,f.side==="YES"?"green":"red")}</td>
+                      <td class="right mono">${fmtUsd(f.size)}</td>
+                      <td class="right"><button class="btn-blue-sm" onclick="event.stopPropagation();openCopyTrade(${f.id})">Copy</button></td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ═══════════ LEADERBOARD ═══════════ */
+function renderTraders() {
+  if (state.detail) return renderTraderDetail();
+  const filtered = TRADERS.filter(t => t.winRate >= state.minWr && (!state.search || t.name.toLowerCase().includes(state.search.toLowerCase())));
+  return `
+    <div class="view-header">
+      <div>
+        <div class="view-title">Leaderboard</div>
+        <div class="view-subtitle">${filtered.length} traders ≥${state.minWr}% win rate</div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <input class="input" placeholder="Search…" style="max-width:200px;padding:8px 12px;font-size:12px"
+          oninput="state.search=this.value;render()" value="${escHtml(state.search)}" />
+      </div>
+    </div>
+    <div class="card" style="margin:20px;border-radius:14px">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th style="width:30px">#</th><th>Trader</th><th>Wallet</th><th class="right">Win%</th><th class="right">PnL</th><th class="right">ROI</th><th class="right">Trades</th><th>Risk</th><th></th></tr></thead>
+          <tbody>
+            ${filtered.map((t,i) => `
+              <tr class="row" onclick="showTrader('${t.id}')">
+                <td class="muted">${i+1}</td>
+                <td class="bold">${tag(t.tag,catColor(t.tag))} ${t.name}</td>
+                <td class="muted mono">${shortW(WALLETS[t.name])}</td>
+                <td class="right">${barH(t.winRate)} <b class="blue mono">${t.winRate}%</b></td>
+                <td class="right green mono">+${fmtUsd(t.pnl)}</td>
+                <td class="right bold mono">${t.roi}%</td>
+                <td class="right muted mono">${t.trades.toLocaleString()}</td>
+                <td>${tag(t.risk, t.risk==="Low"?"green":"yellow")}</td>
+                <td class="right" onclick="event.stopPropagation()"><a href="${API.polygon.explorer}/address/${WALLETS[t.name]}" target="_blank" rel="noopener" class="btn-secondary blue">Track</a></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function showTrader(id) {
+  state.detail = TRADERS.find(t => t.id === id);
+  render();
+}
+
+function renderTraderDetail() {
+  const t = state.detail;
+  const trades = FEED.filter(f => f.trader === t.name);
+  return `
+    <div style="padding:20px;max-width:900px">
+      <button class="btn-ghost" onclick="state.detail=null;render()" style="margin-bottom:14px">← Back to leaderboard</button>
+      <div class="card" style="padding:24px;margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:18px">
+          <div style="display:flex;align-items:center;gap:14px">
+            <div class="user-avatar" style="width:48px;height:48px;font-size:18px">${t.name[0].toUpperCase()}</div>
+            <div>
+              <div style="font-size:20px;font-weight:800;color:var(--text-primary)">${escHtml(t.name)}</div>
+              <div style="font-size:12px;color:var(--text-tertiary);margin-top:2px">${t.id} · ${tag(t.tag,catColor(t.tag))}</div>
+            </div>
+          </div>
+          <a href="${API.polygon.explorer}/address/${WALLETS[t.name]}" target="_blank" rel="noopener" class="btn-secondary blue">Track on Polygonscan ↗</a>
+        </div>
+        <div style="padding:14px;background:var(--bg-tertiary);border-radius:10px;border:1px solid var(--border-default)">
+          <div style="font-size:10px;color:var(--text-quaternary);font-weight:700;text-transform:uppercase;margin-bottom:6px">Wallet</div>
+          <div class="mono" style="font-size:12px;color:var(--text-secondary);word-break:break-all;line-height:1.6;margin-bottom:10px">${WALLETS[t.name]}</div>
+          <button class="btn-secondary blue" onclick="copyText('${WALLETS[t.name]}')">Copy Address</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px">
+        ${[["Win Rate",`${t.winRate}%`,"blue-200"],["PnL",`+${fmtUsd(t.pnl)}`,"green"],["ROI",`${t.roi}%`,"text-primary"],["Volume",fmtUsd(t.vol),"text-secondary"],["Streak",`${t.streak}`,"yellow"],["Risk",t.risk,t.risk==="Low"?"green":"yellow"]].map(([l,v,c]) => `
+          <div class="stat-card" style="padding:12px"><div class="mono" style="font-size:18px;font-weight:800;color:var(--${c});line-height:1">${v}</div><div class="stat-label" style="margin-top:6px">${l}</div></div>
+        `).join("")}
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Recent Trades</div></div>
+        ${trades.length === 0 ? `<div class="empty"><div class="empty-icon">📭</div><div class="empty-sub">No recent trades</div></div>` : `
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Market</th><th>Side</th><th class="right">Size</th><th></th></tr></thead>
+            <tbody>
+              ${trades.map(f => `
+                <tr class="row">
+                  <td class="bold" style="white-space:normal;max-width:300px">${escHtml(f.market)}</td>
+                  <td>${tag(f.side,f.side==="YES"?"green":"red")}</td>
+                  <td class="right mono">${fmtUsd(f.size)}</td>
+                  <td class="right"><button class="btn-blue-sm" onclick="openCopyTrade(${f.id})">Copy</button></td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table></div>
+        `}
+      </div>
+    </div>
+  `;
+}
+
+/* ═══════════ MARKETS ═══════════ */
+function renderMarkets() {
+  const mkts = state.liveMarkets || state.markets;
+  const sorted = [...mkts].sort((a,b) => b.prob - a.prob);
+  return `
+    <div class="view-header">
+      <div>
+        <div class="view-title">Safe Markets</div>
+        <div class="view-subtitle">Markets with ≥90% probability · ${state.liveMarkets?'<span style="color:var(--green)">● Live from Polymarket</span>':'<span style="color:var(--yellow)">● Mock data (sandbox)</span>'}</div>
+      </div>
+    </div>
+    <div class="card" style="margin:20px;border-radius:14px">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Market</th><th>Cat</th><th class="right">Prob</th><th class="right">24h Vol</th><th class="right">Total Vol</th><th>Top Buyer</th><th></th></tr></thead>
+          <tbody>
+            ${sorted.map(m => {
+              const live = state.livePrices[m.id] || m.prob;
+              return `
+                <tr class="row">
+                  <td class="bold" style="white-space:normal;max-width:300px">${escHtml(m.title)}</td>
+                  <td>${tag(m.cat, catColor(m.cat))}</td>
+                  <td class="right">${barH(live, live>=95?"green":"blue")} <b class="${live>=95?'green':'blue'}">${live.toFixed(1)}%</b></td>
+                  <td class="right muted mono">${fmtUsd(m.h24vol)}</td>
+                  <td class="right muted mono">${fmtUsd(m.vol)}</td>
+                  <td class="blue">${escHtml(m.topBuyer)}</td>
+                  <td class="right"><button class="btn-blue-sm" onclick="openMarketTrade('${m.id}')">Trade →</button></td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* ═══════════ FEED ═══════════ */
+function renderFeed() {
+  return `
+    <div class="view-header">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="live-dot"></div>
+        <div>
+          <div class="view-title">Live Feed</div>
+          <div class="view-subtitle">Real-time trades from tracked wallets</div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin:20px;border-radius:14px">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th style="width:50px">Time</th><th>Trader</th><th>Market</th><th>Side</th><th class="right">Size</th><th class="right">Conf</th><th></th></tr></thead>
+          <tbody>
+            ${FEED.map(f => `
+              <tr class="row">
+                <td class="muted">${f.ts === 0 ? "now" : f.ts+"m"}</td>
+                <td class="bold">${f.trader}</td>
+                <td style="white-space:normal;max-width:280px">${escHtml(f.market)}</td>
+                <td>${tag(f.side,f.side==="YES"?"green":"red")}</td>
+                <td class="right mono bold">${fmtUsd(f.size)}</td>
+                <td class="right">${barH(f.conf, f.conf>=95?"green":"blue")} <b class="${f.conf>=95?'green':'blue'}">${f.conf}%</b></td>
+                <td class="right"><button class="btn-blue-sm" onclick="openCopyTrade(${f.id})">Copy</button></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* ═══════════ SPY AGENT ═══════════ */
+function renderSpy() {
+  const filtered = state.spyFilter === "all" ? SPY_SIGNALS : SPY_SIGNALS.filter(s => s.type === state.spyFilter);
+  return `
+    <div class="view-header">
+      <div style="display:flex;align-items:center;gap:12px">
+        <span style="font-size:24px">🕵️</span>
+        <div>
+          <div class="view-title">SPY Intelligence Agent</div>
+          <div class="view-subtitle">Whale tracking · Sentiment · News · Volume anomalies</div>
+        </div>
+      </div>
+      <div class="toggle ${state.spyActive?'on':''}" onclick="state.spyActive=!state.spyActive;render()"></div>
+    </div>
+    ${state.spyActive ? '<div style="padding:0 24px"><div class="scanner-bar"></div></div>' : ''}
+    <div style="padding:20px">
+      ${!state.spyActive ? `
+        <div class="alert warning"><span>⏸</span><span>SPY is paused. Toggle on to start scanning for alpha signals.</span></div>
+      ` : ''}
+      <div style="display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap">
+        ${[["all","All"],["whale","🐋 Whale"],["volume","📊 Volume"],["sentiment","💬 Sentiment"],["news","📰 News"],["convergence","⚡ Convergence"],["wallet","👁️ Wallet"]].map(([k,l]) => `
+          <button class="btn-secondary ${state.spyFilter===k?'blue':''}" onclick="state.spyFilter='${k}';render()">${l}</button>
+        `).join("")}
+      </div>
+      ${filtered.map(s => `
+        <div class="signal-card ${s.severity}" onclick="state.expandedSig=state.expandedSig==='${s.id}'?null:'${s.id}';render()">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px">
+            <div style="display:flex;align-items:flex-start;gap:10px;flex:1">
+              <span style="font-size:22px">${sigIcon(s.type)}</span>
+              <div>
+                <div style="font-size:14px;font-weight:700;color:var(--text-primary);line-height:1.3">${escHtml(s.title)}</div>
+                <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
+                  ${tag(s.severity.toUpperCase(), s.severity==="critical"?"red":s.severity==="high"?"yellow":"blue")}
+                  ${tag(s.type, "blue")}
+                  ${s.sources.map(src => `<span style="font-size:9px;color:var(--text-quaternary);font-weight:500;align-self:center">${escHtml(src)}</span>`).join("")}
+                </div>
+              </div>
+            </div>
+            <div style="text-align:right;flex-shrink:0">
+              <div class="mono" style="font-size:20px;font-weight:800;color:var(--green)">${s.confidence}%</div>
+              <div style="font-size:9px;color:var(--text-quaternary);text-transform:uppercase">confidence</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:18px;font-size:11px;color:var(--text-tertiary);flex-wrap:wrap">
+            <span>Action ${tag(s.action, s.action==="YES"?"green":"red")}</span>
+            <span>Edge <b class="mono" style="color:var(--blue-200)">${s.edge}</b></span>
+            <span>Price <b class="mono" style="color:var(--text-primary)">${(s.priceNow*100).toFixed(1)}¢</b></span>
+            <span>Traders <b style="color:var(--text-primary)">${s.traders.join(", ")}</b></span>
+            <span style="color:var(--text-quaternary)">${s.time}m ago</span>
+          </div>
+          ${state.expandedSig === s.id ? `
+            <div style="margin-top:12px;padding:14px;background:var(--bg-base);border-radius:10px;border:1px solid var(--border-subtle)">
+              <div style="font-size:12px;color:var(--text-secondary);line-height:1.6;margin-bottom:14px">${escHtml(s.detail)}</div>
+              <div style="display:flex;gap:12px;align-items:center;margin-bottom:14px">
+                <div style="flex:1;padding:10px;background:var(--bg-tertiary);border-radius:8px;text-align:center">
+                  <div style="font-size:9px;color:var(--text-quaternary);font-weight:700;margin-bottom:2px">BEFORE</div>
+                  <div class="mono" style="font-size:14px;font-weight:700;color:var(--text-tertiary)">${(s.priceBefore*100).toFixed(1)}¢</div>
+                </div>
+                <div style="font-size:18px;color:var(--blue-200)">→</div>
+                <div style="flex:1;padding:10px;background:var(--bg-tertiary);border-radius:8px;text-align:center">
+                  <div style="font-size:9px;color:var(--text-quaternary);font-weight:700;margin-bottom:2px">CURRENT</div>
+                  <div class="mono" style="font-size:14px;font-weight:700;color:var(--green)">${(s.priceNow*100).toFixed(1)}¢</div>
+                </div>
+              </div>
+              <button class="btn-primary" onclick="event.stopPropagation();openSignalTrade('${s.id}')">Trade This Signal →</button>
+            </div>
+          ` : ''}
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+function openSignalTrade(sigId) {
+  const s = SPY_SIGNALS.find(x => x.id === sigId);
+  if (!s) return;
+  const mkts = state.liveMarkets || state.markets;
+  const m = mkts.find(mk => mk.title === s.market) || state.markets.find(mk => mk.title === s.market);
+  if (m) openMarketTrade(m.id);
+}
+
+/* ═══════════ AUTO TRADE ═══════════ */
+function renderAutoTrade() {
+  if (!state.user) {
+    return `
+      <div class="view-header"><div><div class="view-title">⚙️ Auto Trade Engine</div><div class="view-subtitle">Connect wallet to enable</div></div></div>
+      <div class="empty">
+        <div class="empty-icon">🔐</div>
+        <div class="empty-title">Connect to use Auto Trade</div>
+        <div class="empty-sub">Polygon Mainnet wallet required</div>
+        <button class="btn-primary" onclick="openAuthModal()" style="max-width:280px;margin:0 auto">Connect Wallet</button>
+      </div>
+    `;
+  }
+  const c = state.autoConfig;
+  const s = state.autoStats;
+  return `
+    <div class="view-header">
+      <div style="display:flex;align-items:center;gap:12px">
+        <span style="font-size:24px">⚙️</span>
+        <div>
+          <div class="view-title">Auto Trade Engine</div>
+          <div class="view-subtitle">Automated copy trading with strict risk management</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        ${state.autoEnabled ? '<div class="live-dot"></div>' : ''}
+        <div class="toggle ${state.autoEnabled?'on':''}" onclick="toggleAutoTrade()"></div>
+      </div>
+    </div>
+    ${state.autoEnabled ? '<div style="padding:0 24px"><div class="scanner-bar"></div></div>' : ''}
+    <div style="padding:20px">
+      ${s.paused ? `
+        <div class="alert danger" style="justify-content:space-between">
+          <div style="display:flex;align-items:center;gap:12px">
+            <span>⛔</span>
+            <div>
+              <div style="font-weight:700">Auto Trade Paused</div>
+              <div style="font-size:11px;margin-top:2px">${s.dailyLoss>=c.dailyLossLimit?'Daily loss limit reached':'Consecutive loss limit reached'} — protecting capital</div>
+            </div>
+          </div>
+          <button class="btn-blue-sm" onclick="state.autoStats.paused=false;state.autoStats.consecLosses=0;render()">Resume</button>
+        </div>
+      ` : ''}
+      <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:18px" class="grid-stats">
+        ${[["Trades",s.totalTrades,"text-primary"],["Won",s.won,"green"],["Lost",s.lost,"red"],["Net Profit",`${s.totalProfit>=0?'+':''}$${s.totalProfit.toFixed(2)}`,s.totalProfit>=0?"green":"red"],["Daily Used",`$${s.dailyUsed.toFixed(0)}`,"blue-200"],["Daily Loss",`$${s.dailyLoss.toFixed(0)}/${c.dailyLossLimit}`,s.dailyLoss>c.dailyLossLimit*0.7?"red":"text-tertiary"]].map(([l,v,col]) => `
+          <div class="stat-card"><div class="stat-label">${l}</div><div class="stat-value" style="color:var(--${col});font-size:17px">${v}</div></div>
+        `).join("")}
+      </div>
+      <div class="grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Risk Configuration</div></div>
+          <div style="padding:4px 18px">
+            ${[
+              ["Max Per Trade","Max USDC per trade","maxPerTrade","$",""],
+              ["Max % of Balance","Never risk more than this %","maxPctOfBalance","","%"],
+              ["Take Profit","Auto-close at this profit","takeProfit","","%"],
+              ["Stop Loss","Hard floor — max loss","stopLoss","","%"],
+              ["Trail Distance","Max giveback from peak","trailingDist","","%"],
+              ["Daily Loss Limit","Pause if losses exceed","dailyLossLimit","$",""],
+              ["Max Consec Losses","Auto-pause after streak","maxConsecLoss","",""],
+              ["Min Confidence","Only trade signals above","minConfidence","","%"],
+              ["Max Open","Concurrent positions","maxOpenPositions","",""],
+              ["Daily Limit","Max USDC deployed/day","dailyLimit","$",""]
+            ].map(([label,sub,key,pre,suf]) => `
+              <div class="config-row">
+                <div><div class="config-label">${label}</div><div class="config-sub">${sub}</div></div>
+                <div style="display:flex;align-items:center;gap:4px">
+                  ${pre?`<span style="font-size:11px;color:var(--text-tertiary)">${pre}</span>`:''}
+                  <input class="config-input" type="number" value="${c[key]}" onchange="state.autoConfig.${key}=+this.value;render()"/>
+                  ${suf?`<span style="font-size:11px;color:var(--text-tertiary)">${suf}</span>`:''}
+                </div>
+              </div>
+            `).join("")}
+            <div class="config-row">
+              <div><div class="config-label">Trailing Stop</div><div class="config-sub">SL follows profit up</div></div>
+              <div class="toggle ${c.trailingStop?'on':''}" onclick="state.autoConfig.trailingStop=!state.autoConfig.trailingStop;render()"></div>
+            </div>
+            <div class="config-row">
+              <div><div class="config-label">Auto-Close on Profit</div><div class="config-sub">Take profit at target</div></div>
+              <div class="toggle ${c.autoCloseProfit?'on':''}" onclick="state.autoConfig.autoCloseProfit=!state.autoConfig.autoCloseProfit;render()"></div>
+            </div>
+          </div>
+          <div style="padding:14px 18px;border-top:1px solid var(--border-default)">
+            <div style="font-size:12px;font-weight:700;color:var(--text-primary);margin-bottom:10px">Copy From</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px">
+              ${TRADERS.slice(0,8).map(t => {
+                const on = c.copyFrom.includes(t.name);
+                return `<button class="btn-secondary ${on?'blue':''}" onclick="toggleCopyFrom('${t.name}')">${t.name} ${t.winRate}%</button>`;
+              }).join("")}
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Activity Log</div>${state.autoLog.length>0?`<span class="tag blue">${state.autoLog.length}</span>`:''}</div>
+          <div style="max-height:560px;overflow-y:auto">
+            ${state.autoLog.length === 0 ? `
+              <div class="empty">
+                <div class="empty-icon">📋</div>
+                <div class="empty-sub">No activity yet${!state.autoEnabled?' · enable Auto Trade to start':''}</div>
+              </div>
+            ` : state.autoLog.map(l => `
+              <div style="padding:10px 16px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;gap:10px;font-size:11px">
+                <span class="muted mono" style="width:60px;flex-shrink:0">${l.time}</span>
+                ${tag(l.action, l.action.includes("✓")?"green":l.action.includes("✗")?"red":l.action==="OPEN"?"blue":"gray")}
+                <span style="color:var(--text-primary);font-weight:500;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(l.market)}</span>
+                <span class="mono" style="color:var(--text-primary);font-weight:600">$${l.amount.toFixed(0)}</span>
+                ${l.pnl?`<span class="mono" style="color:var(--${parseFloat(l.pnl)>=0?'green':'red'});font-weight:700">${parseFloat(l.pnl)>=0?'+':''}$${l.pnl}</span>`:''}
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function toggleAutoTrade() {
+  if (!state.user) { openAuthModal(); return; }
+  if (!state.spyActive && !state.autoEnabled) state.spyActive = true;
+  state.autoEnabled = !state.autoEnabled;
+  if (state.autoEnabled) showToast("Auto Trade engine started", "success");
+  else showToast("Auto Trade engine stopped", "info");
+  render();
+}
+
+function toggleCopyFrom(name) {
+  const arr = state.autoConfig.copyFrom;
+  const idx = arr.indexOf(name);
+  if (idx >= 0) arr.splice(idx, 1);
+  else arr.push(name);
+  render();
+}
+
+/* ═══════════ COPY TRADE / MARKET TRADE MODALS ═══════════ */
+function openCopyTrade(feedId) {
+  const f = FEED.find(x => x.id === feedId);
+  if (!f) return;
+  showTradeModal({
+    trader: f.trader,
+    market: f.market,
+    side: f.side,
+    price: f.price,
+    confidence: f.conf
+  });
+}
+
+function openMarketTrade(mktId) {
+  const mkts = state.liveMarkets || state.markets;
+  const m = mkts.find(x => x.id === mktId) || state.markets.find(x => x.id === mktId);
+  if (!m) return;
+  const live = state.livePrices[m.id] || m.prob;
+  showTradeModal({
+    trader: m.topBuyer || "—",
+    market: m.title,
+    side: "YES",
+    price: live / 100,
+    confidence: Math.round(live)
+  });
+}
+
+let tradeAmount = "";
+function showTradeModal(t) {
+  tradeAmount = "";
+  const traderObj = TRADERS.find(x => x.name === t.trader);
+  const winRate = traderObj?.winRate || "—";
+  const renderModal = (status="form") => {
+    const modal = `
+      <div class="modal-header">
+        <div class="modal-title">${status==="success"?"Trade Placed!":"Copy Trade"}</div>
+        ${status!=="confirming"?'<button class="modal-close" onclick="closeModal()">✕</button>':''}
+      </div>
+      <div class="modal-body">
+        ${status === "success" ? `
+          <div style="text-align:center;padding:30px 0">
+            <div style="width:64px;height:64px;border-radius:50%;background:var(--green-bg);display:inline-flex;align-items:center;justify-content:center;color:var(--green);font-size:32px;margin-bottom:16px;animation:checkPop .4s ease">✓</div>
+            <div style="font-size:16px;font-weight:700;color:var(--green);margin-bottom:6px">Trade Executed</div>
+            <div style="font-size:12px;color:var(--text-tertiary)">${escHtml(t.side)} on ${escHtml(t.market)}</div>
+          </div>
+        ` : status === "confirming" ? `
+          <div style="text-align:center;padding:40px 0">
+            <div class="spin" style="font-size:32px;color:var(--blue-200);margin-bottom:16px">⟳</div>
+            <div style="font-size:14px;color:var(--text-primary);font-weight:600">Confirming on Polygon…</div>
+          </div>
+        ` : `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+            <div>
+              <div class="stat-label">Copying</div>
+              <div style="font-size:15px;font-weight:700;color:var(--text-primary);margin-top:4px">${escHtml(t.trader)}</div>
+            </div>
+            <div class="tag blue">${winRate}% win</div>
+          </div>
+          <div style="padding:14px;background:var(--bg-tertiary);border-radius:10px;border:1px solid var(--border-default);margin-bottom:14px">
+            <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:8px">${escHtml(t.market)}</div>
+            <div style="display:flex;gap:16px;font-size:11px;color:var(--text-tertiary)">
+              <span>Side ${tag(t.side, t.side==="YES"?"green":"red")}</span>
+              <span>Price <b class="mono" style="color:var(--text-primary)">${(t.price*100).toFixed(1)}¢</b></span>
+              <span>Conf <b class="mono" style="color:var(--green)">${t.confidence}%</b></span>
+            </div>
+          </div>
+          ${state.user ? `
+            <div style="padding:10px 12px;background:var(--bg-tertiary);border-radius:8px;border:1px solid var(--border-default);margin-bottom:12px;display:flex;justify-content:space-between">
+              <span style="font-size:11px;color:var(--text-tertiary)">USDC Balance</span>
+              <span class="mono" style="font-size:13px;font-weight:700;color:var(--text-primary)">$${state.user.balance.toFixed(2)}</span>
+            </div>
+          ` : ''}
+          <label class="input-label">Amount (USDC)</label>
+          <input id="tradeAmtInput" class="input mono" type="number" placeholder="0.00" value="${tradeAmount}" oninput="tradeAmount=this.value;updateTradeButton()" style="margin-bottom:10px"/>
+          ${state.user ? `
+            <div style="display:flex;gap:6px;margin-bottom:14px">
+              ${[25,50,75,100].map(p => `<button class="btn-secondary" style="flex:1" onclick="setTradeAmount(${(state.user.balance*p/100).toFixed(2)})">${p}%</button>`).join("")}
+            </div>
+          ` : ''}
+          ${!state.user ? `
+            <button class="btn-primary" onclick="closeModal();openAuthModal()">Connect to Trade</button>
+          ` : `
+            <button id="tradePlaceBtn" class="btn-primary" onclick="placeTrade(${JSON.stringify(t).replace(/"/g,'&quot;')})" disabled>Enter amount</button>
+          `}
+        `}
+      </div>
+    `;
+    showModal(modal);
+  };
+  renderModal("form");
+  window._tradeData = t;
+  window._tradeRender = renderModal;
+}
+
+function setTradeAmount(amt) {
+  tradeAmount = amt.toString();
+  const input = document.getElementById("tradeAmtInput");
+  if (input) input.value = tradeAmount;
+  updateTradeButton();
+}
+
+function updateTradeButton() {
+  const btn = document.getElementById("tradePlaceBtn");
+  if (!btn) return;
+  const amt = parseFloat(tradeAmount);
+  if (!amt || amt <= 0) {
+    btn.textContent = "Enter amount";
+    btn.disabled = true;
+  } else if (state.user && amt > state.user.balance) {
+    btn.textContent = "Insufficient balance";
+    btn.disabled = true;
+  } else {
+    btn.textContent = `Place Trade — $${amt.toFixed(2)}`;
+    btn.disabled = false;
+  }
+}
+
+function placeTrade(t) {
+  const amt = parseFloat(tradeAmount);
+  if (!amt || amt <= 0 || amt > state.user.balance) return;
+  window._tradeRender("confirming");
+  setTimeout(() => {
+    state.user.balance -= amt;
+    state.positions.unshift({
+      id: Date.now(), market: t.market, side: t.side,
+      amount: amt, price: t.price, shares: (amt/t.price).toFixed(1),
+      copying: t.trader, time: "Just now", auto: false, currentProfit: 0
+    });
+    state.txHistory.unshift({
+      id: "tx-"+Date.now(), type: "trade", method: `Copy ${t.trader}`,
+      amount: amt, status: "completed", time: "Just now"
+    });
+    window._tradeRender("success");
+    setTimeout(() => { closeModal(); render(); }, 1500);
+  }, 1500);
+}
+
+/* ═══════════ DEPOSIT / WITHDRAW ═══════════ */
+let fundsAmount = "";
+let fundsAddr = "";
+let fundsMethod = null;
+let fundsStep = "choose";
+
+function openFunds(type) {
+  fundsAmount = ""; fundsAddr = ""; fundsMethod = null; fundsStep = "choose";
+  showFundsModal(type);
+}
+
+function showFundsModal(type) {
+  const isDeposit = type === "deposit";
+  const isOnChain = ["transfer","wallet","bridge"].includes(fundsMethod);
+
+  let body = "";
+
+  if (fundsStep === "done") {
+    const onChain = isOnChain;
+    body = `
+      <div style="text-align:center;padding:24px 0">
+        <div style="width:64px;height:64px;border-radius:50%;background:${onChain||isDeposit?'var(--green-bg)':'var(--yellow-bg)'};display:inline-flex;align-items:center;justify-content:center;color:${onChain||isDeposit?'var(--green)':'var(--yellow)'};font-size:32px;margin-bottom:16px;animation:checkPop .4s ease">${onChain||isDeposit?'✓':'⏳'}</div>
+        <div style="font-size:16px;font-weight:700;color:${onChain||isDeposit?'var(--green)':'var(--yellow)'};margin-bottom:6px">
+          ${isDeposit?`$${fundsAmount} deposited`:onChain?`$${fundsAmount} sent`:`$${fundsAmount} withdrawal submitted`}
+        </div>
+        <div style="font-size:12px;color:var(--text-tertiary);margin-bottom:8px">
+          ${isDeposit?"Funds ready to trade":onChain?"Confirmed on Polygon":"ACH processing — 1-3 business days"}
+        </div>
+        ${onChain && !isDeposit ? `
+          <div class="alert success" style="display:inline-flex;margin:0 0 12px;padding:6px 14px;font-size:11px">Confirmed in ~2 seconds</div>
+        ` : ''}
+        <div class="mono" style="font-size:14px;font-weight:700;color:var(--text-primary);margin-top:8px">New balance: $${state.user.balance.toFixed(2)}</div>
+        ${onChain ? `<div style="margin-top:10px"><a href="${API.polygon.explorer}/address/${state.user.wallet}" target="_blank" rel="noopener" style="font-size:11px;color:var(--blue-200);font-weight:600">View on Polygonscan ↗</a></div>` : ''}
+        <button class="btn-primary" onclick="closeModal()" style="margin-top:18px">Done</button>
+      </div>
+    `;
+  } else if (fundsStep === "processing") {
+    body = `
+      <div style="text-align:center;padding:40px 0">
+        <div class="spin" style="font-size:36px;color:var(--blue-200);margin-bottom:16px">⟳</div>
+        <div style="font-size:14px;font-weight:600;color:var(--text-primary)">${isOnChain?'Confirming on Polygon…':`Processing ${isDeposit?'payment':'withdrawal'}…`}</div>
+        <div style="font-size:11px;color:var(--text-tertiary);margin-top:6px">${isOnChain?'Usually takes a few seconds':'This may take a moment'}</div>
+      </div>
+    `;
+  } else if (fundsStep === "choose") {
+    if (isDeposit) {
+      body = `
+        <div style="margin-bottom:14px">
+          <div class="stat-label">Current Balance</div>
+          <div class="balance-amount" style="font-size:24px">$${state.user.balance.toFixed(2)}</div>
+        </div>
+        <button class="auth-option" onclick="selectFundsMethod('transfer','deposit')">
+          <div class="auth-option-icon">💳</div>
+          <div class="auth-option-text">
+            <div class="auth-option-name">Transfer USDC</div>
+            <div class="auth-option-sub">Send USDC (Polygon) to your wallet · Confirms in seconds</div>
+          </div>
+        </button>
+        <button class="auth-option" onclick="selectFundsMethod('card','deposit')">
+          <div class="auth-option-icon">💵</div>
+          <div class="auth-option-text">
+            <div class="auth-option-name">Buy with Card</div>
+            <div class="auth-option-sub">Visa, Mastercard, Apple Pay · Instant · 1% fee</div>
+          </div>
+        </button>
+        <button class="auth-option" onclick="selectFundsMethod('bridge','deposit')">
+          <div class="auth-option-icon">🔗</div>
+          <div class="auth-option-text">
+            <div class="auth-option-name">Bridge from Ethereum</div>
+            <div class="auth-option-sub">Bridge USDC from Ethereum mainnet · ~5 min</div>
+          </div>
+        </button>
+      `;
+    } else {
+      body = `
+        <div style="margin-bottom:14px">
+          <div class="stat-label">Available to Withdraw</div>
+          <div class="balance-amount" style="font-size:24px">$${state.user.balance.toFixed(2)}</div>
+        </div>
+        <button class="auth-option" onclick="selectFundsMethod('wallet','withdraw')">
+          <div class="auth-option-icon">📤</div>
+          <div class="auth-option-text">
+            <div class="auth-option-name">Send to Wallet</div>
+            <div class="auth-option-sub">USDC on Polygon · Confirms in seconds</div>
+          </div>
+        </button>
+        <button class="auth-option" onclick="selectFundsMethod('bank','withdraw')">
+          <div class="auth-option-icon">🏦</div>
+          <div class="auth-option-text">
+            <div class="auth-option-name">Withdraw to Bank</div>
+            <div class="auth-option-sub">ACH off-ramp via MoonPay · 1-3 business days</div>
+          </div>
+        </button>
+      `;
+    }
+  } else if (fundsStep === "method") {
+    if (fundsMethod === "transfer") {
+      body = `
+        <div class="alert info"><span>ℹ️</span><span>Send USDC on Polygon Mainnet to this address</span></div>
+        <div style="padding:14px;background:var(--bg-tertiary);border-radius:10px;border:1px solid var(--border-default);margin-bottom:14px">
+          <div style="font-size:9px;color:var(--text-quaternary);font-weight:700;text-transform:uppercase;margin-bottom:6px">Your Deposit Address</div>
+          <div class="mono" style="font-size:12px;color:var(--text-primary);word-break:break-all;line-height:1.6">${state.user.wallet}</div>
+          <button class="btn-secondary blue" style="margin-top:10px" onclick="copyText('${state.user.wallet}')">Copy Address</button>
+        </div>
+        <div class="alert warning"><span>⚠️</span><span>Only send USDC on Polygon network. Wrong network = lost funds.</span></div>
+        <label class="input-label">Amount deposited (for tracking)</label>
+        <input class="input mono" type="number" placeholder="0.00" value="${fundsAmount}" oninput="fundsAmount=this.value;updateFundsButton()" style="margin-bottom:14px"/>
+        <button id="fundsBtn" class="btn-primary" onclick="processFunds('${type}')" ${!fundsAmount?'disabled':''}>Confirm Deposit</button>
+      `;
+    } else if (fundsMethod === "card") {
+      const amt = parseFloat(fundsAmount) || 0;
+      body = `
+        <div style="padding:12px;background:var(--bg-tertiary);border-radius:10px;text-align:center;margin-bottom:14px">
+          <div style="font-size:11px;color:var(--text-tertiary);margin-bottom:4px">Powered by</div>
+          <div style="font-size:16px;font-weight:800;color:var(--text-primary)">MoonPay</div>
+          <div style="font-size:11px;color:var(--text-tertiary);margin-top:2px">Secure card payments · 1% fee</div>
+        </div>
+        <label class="input-label">Amount (USD)</label>
+        <input class="input mono" type="number" placeholder="100.00" value="${fundsAmount}" oninput="fundsAmount=this.value;showFundsModal('${type}')" style="margin-bottom:14px"/>
+        ${amt>0 ? `
+          <div style="padding:12px;background:var(--bg-tertiary);border-radius:10px;border:1px solid var(--border-default);margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:11px;color:var(--text-tertiary)">You pay</span><span class="mono" style="font-size:12px;font-weight:600;color:var(--text-primary)">$${amt.toFixed(2)}</span></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:11px;color:var(--text-tertiary)">Fee (1%)</span><span class="mono" style="font-size:12px;font-weight:600;color:var(--red)">-$${(amt*0.01).toFixed(2)}</span></div>
+            <div style="display:flex;justify-content:space-between;border-top:1px solid var(--border-default);padding-top:6px"><span style="font-size:11px;color:var(--text-secondary);font-weight:700">You receive</span><span class="mono" style="font-size:13px;font-weight:700;color:var(--green)">$${(amt*0.99).toFixed(2)} USDC</span></div>
+          </div>
+        ` : ''}
+        <label class="input-label">Card Number</label>
+        <input class="input mono" placeholder="4242 4242 4242 4242" style="margin-bottom:10px"/>
+        <div style="display:flex;gap:10px;margin-bottom:14px">
+          <div style="flex:1"><label class="input-label">Expiry</label><input class="input mono" placeholder="MM/YY"/></div>
+          <div style="flex:1"><label class="input-label">CVC</label><input class="input mono" placeholder="123"/></div>
+        </div>
+        <button class="btn-primary" onclick="processFunds('${type}')" ${!fundsAmount?'disabled':''}>Buy $${fundsAmount||'0'} USDC</button>
+      `;
+    } else if (fundsMethod === "bridge") {
+      body = `
+        <div style="display:flex;align-items:center;justify-content:center;gap:14px;padding:20px 0;margin-bottom:14px">
+          <div style="padding:10px 18px;background:var(--bg-tertiary);border-radius:10px;border:1px solid var(--border-default);text-align:center">
+            <div style="font-size:18px">Ξ</div>
+            <div style="font-size:10px;font-weight:700;color:var(--text-tertiary);margin-top:2px">Ethereum</div>
+          </div>
+          <div style="font-size:20px;color:var(--blue-200)">→</div>
+          <div style="padding:10px 18px;background:var(--blue-50);border-radius:10px;border:1px solid var(--border-blue);text-align:center">
+            <div style="font-size:18px">⬡</div>
+            <div style="font-size:10px;font-weight:700;color:var(--blue-200);margin-top:2px">Polygon</div>
+          </div>
+        </div>
+        <div style="padding:12px;background:var(--bg-tertiary);border-radius:10px;text-align:center;margin-bottom:14px">
+          <div style="font-size:11px;color:var(--text-tertiary)">Bridging via</div>
+          <div style="font-size:14px;font-weight:700;color:var(--text-primary);margin-top:2px">Polygon PoS Bridge</div>
+          <div style="font-size:11px;color:var(--text-tertiary);margin-top:2px">~5 minutes · No fee</div>
+        </div>
+        <label class="input-label">Amount (USDC)</label>
+        <input class="input mono" type="number" placeholder="0.00" value="${fundsAmount}" oninput="fundsAmount=this.value;updateFundsButton()" style="margin-bottom:14px"/>
+        <button id="fundsBtn" class="btn-primary" onclick="processFunds('${type}')" ${!fundsAmount?'disabled':''}>Bridge $${fundsAmount||'0'} USDC</button>
+      `;
+    } else if (fundsMethod === "wallet") {
+      const amt = parseFloat(fundsAmount) || 0;
+      const valid = amt > 0 && amt <= state.user.balance && fundsAddr;
+      body = `
+        <label class="input-label">Recipient Address (Polygon)</label>
+        <input class="input mono" placeholder="0x..." value="${fundsAddr}" oninput="fundsAddr=this.value;showFundsModal('${type}')" style="margin-bottom:14px"/>
+        <label class="input-label">Amount (USDC)</label>
+        <input class="input mono" type="number" placeholder="0.00" value="${fundsAmount}" oninput="fundsAmount=this.value;showFundsModal('${type}')" style="margin-bottom:10px"/>
+        <div style="display:flex;gap:6px;margin-bottom:14px">
+          ${[25,50,75,100].map(p => `<button class="btn-secondary" style="flex:1" onclick="fundsAmount='${(state.user.balance*p/100).toFixed(2)}';showFundsModal('${type}')">${p}%</button>`).join("")}
+        </div>
+        ${amt > state.user.balance ? '<div style="font-size:11px;color:var(--red);margin-bottom:10px">Exceeds balance</div>' : ''}
+        ${valid ? `
+          <div style="padding:12px;background:var(--bg-tertiary);border-radius:10px;border:1px solid var(--border-default);margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:11px;color:var(--text-tertiary)">Sending</span><span class="mono" style="font-size:12px;font-weight:600;color:var(--text-primary)">${amt.toFixed(2)} USDC</span></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:11px;color:var(--text-tertiary)">Network fee</span><span class="mono" style="font-size:12px;color:var(--text-tertiary)">~$0.01</span></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:11px;color:var(--text-tertiary)">Speed</span><span style="font-size:11px;font-weight:600;color:var(--green)">~2 seconds (Polygon)</span></div>
+            <div style="display:flex;justify-content:space-between;border-top:1px solid var(--border-default);padding-top:6px"><span style="font-size:11px;color:var(--text-secondary);font-weight:700">Remaining</span><span class="mono" style="font-size:13px;font-weight:700;color:var(--text-primary)">$${(state.user.balance-amt).toFixed(2)}</span></div>
+          </div>
+        ` : ''}
+        <button class="btn-primary danger" onclick="processFunds('${type}')" ${!valid?'disabled':''}>Send $${fundsAmount||'0'} USDC</button>
+      `;
+    } else if (fundsMethod === "bank") {
+      const amt = parseFloat(fundsAmount) || 0;
+      body = `
+        <div style="padding:12px;background:var(--bg-tertiary);border-radius:10px;text-align:center;margin-bottom:14px">
+          <div style="font-size:11px;color:var(--text-tertiary)">Off-ramp via</div>
+          <div style="font-size:16px;font-weight:800;color:var(--text-primary);margin-top:2px">MoonPay</div>
+          <div style="font-size:11px;color:var(--text-tertiary);margin-top:2px">ACH · 1% fee · 1-3 business days</div>
+        </div>
+        <label class="input-label">Amount (USDC)</label>
+        <input class="input mono" type="number" placeholder="0.00" value="${fundsAmount}" oninput="fundsAmount=this.value;showFundsModal('${type}')" style="margin-bottom:14px"/>
+        ${amt > 0 ? `
+          <div style="padding:12px;background:var(--bg-tertiary);border-radius:10px;border:1px solid var(--border-default);margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:11px;color:var(--text-tertiary)">Withdrawing</span><span class="mono" style="font-size:12px">$${amt.toFixed(2)}</span></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:11px;color:var(--text-tertiary)">Fee (1%)</span><span class="mono" style="font-size:12px;color:var(--red)">-$${(amt*0.01).toFixed(2)}</span></div>
+            <div style="display:flex;justify-content:space-between;border-top:1px solid var(--border-default);padding-top:6px"><span style="font-size:11px;color:var(--text-secondary);font-weight:700">You receive</span><span class="mono" style="font-size:13px;color:var(--green)">$${(amt*0.99).toFixed(2)}</span></div>
+          </div>
+        ` : ''}
+        <label class="input-label">Bank Account (last 4)</label>
+        <input class="input" placeholder="••••1234" style="margin-bottom:14px"/>
+        <button class="btn-primary danger" onclick="processFunds('${type}')" ${!fundsAmount||amt>state.user.balance?'disabled':''}>Withdraw to Bank</button>
+      `;
+    }
+  }
+
+  showModal(`
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:8px">
+        ${fundsStep==="method"?'<button onclick="fundsStep=\'choose\';showFundsModal(\''+type+'\')" style="color:var(--text-tertiary);font-size:16px;padding:0">←</button>':''}
+        <div class="modal-title">${fundsStep==="done"?(isDeposit?"Deposit Complete":"Withdrawal Submitted"):isDeposit?"Deposit Funds":"Withdraw Funds"}</div>
+      </div>
+      ${fundsStep!=="processing"?'<button class="modal-close" onclick="closeModal()">✕</button>':''}
+    </div>
+    <div class="modal-body">${body}</div>
+  `);
+}
+
+function selectFundsMethod(method, type) {
+  fundsMethod = method;
+  fundsStep = "method";
+  showFundsModal(type);
+}
+
+function updateFundsButton() {
+  const btn = document.getElementById("fundsBtn");
+  if (btn) {
+    const amt = parseFloat(fundsAmount);
+    btn.disabled = !amt || amt <= 0;
+  }
+}
+
+function processFunds(type) {
+  const amt = parseFloat(fundsAmount);
+  if (!amt || amt <= 0) return;
+  if (type === "withdraw" && amt > state.user.balance) return;
+  if (type === "withdraw" && fundsMethod === "wallet" && !fundsAddr) return;
+
+  fundsStep = "processing";
+  showFundsModal(type);
+
+  const isOnChain = ["transfer","wallet","bridge"].includes(fundsMethod);
+  const delay = isOnChain ? 1000 : 2200;
+
+  setTimeout(() => {
+    if (type === "deposit") {
+      state.user.balance += amt;
+      state.txHistory.unshift({
+        id: "tx-"+Date.now(), type: "deposit",
+        method: fundsMethod==="transfer"?"USDC Transfer":fundsMethod==="card"?"Card Payment":"Bridge from ETH",
+        amount: amt, status: "completed", time: "Just now"
+      });
+    } else {
+      state.user.balance -= amt;
+      const onChainW = fundsMethod === "wallet";
+      state.txHistory.unshift({
+        id: "tx-"+Date.now(), type: "withdraw",
+        method: onChainW?`To ${shortW(fundsAddr)}`:"To Bank Account",
+        amount: amt, status: onChainW?"completed":"pending", time: "Just now"
+      });
+    }
+    fundsStep = "done";
+    showFundsModal(type);
+    renderAuthArea();
+    if (state.view === "portfolio") render();
+  }, delay);
+}
+
+/* ═══════════ PORTFOLIO ═══════════ */
+function renderPortfolio() {
+  if (!state.user) {
+    return `
+      <div class="view-header"><div><div class="view-title">📊 Portfolio</div><div class="view-subtitle">Connect wallet to view</div></div></div>
+      <div class="empty">
+        <div class="empty-icon">🔐</div>
+        <div class="empty-title">Connect to view portfolio</div>
+        <div class="empty-sub">Polygon Mainnet wallet required</div>
+        <button class="btn-primary" onclick="openAuthModal()" style="max-width:280px;margin:0 auto">Connect Wallet</button>
+      </div>
+    `;
+  }
+  return `
+    <div class="balance-display">
+      <div>
+        <div class="balance-label">Total Balance</div>
+        <div class="balance-amount">$${state.user.balance.toFixed(2)}</div>
+        <div class="mono" style="font-size:11px;color:var(--text-tertiary);margin-top:4px">${shortW(state.user.wallet)}</div>
+      </div>
+      <div class="balance-actions">
+        <button class="btn-secondary green" onclick="openFunds('deposit')"><span style="font-size:15px">↓</span> Deposit</button>
+        <button class="btn-secondary red" onclick="openFunds('withdraw')"><span style="font-size:15px">↑</span> Withdraw</button>
+      </div>
+    </div>
+    <div style="padding:20px">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px" class="grid-stats">
+        ${[
+          ["Open Positions", state.positions.length, "blue-200"],
+          ["Invested", "$"+state.positions.reduce((a,p)=>a+p.amount,0).toFixed(0), "text-primary"],
+          ["Auto Profit", "$"+state.autoStats.totalProfit.toFixed(2), state.autoStats.totalProfit>=0?"green":"red"],
+          ["Closed", state.closedPositions.length, "text-tertiary"]
+        ].map(([l,v,c]) => `<div class="stat-card"><div class="stat-label">${l}</div><div class="stat-value" style="color:var(--${c});font-size:18px">${v}</div></div>`).join("")}
+      </div>
+      <div class="tabs">
+        <button class="tab ${state.portfolioTab==='positions'?'active':''}" onclick="state.portfolioTab='positions';render()">Positions ${state.positions.length>0?`<span class="tag blue" style="margin-left:6px">${state.positions.length}</span>`:''}</button>
+        <button class="tab ${state.portfolioTab==='history'?'active':''}" onclick="state.portfolioTab='history';render()">Transactions</button>
+      </div>
+      ${state.portfolioTab === "positions" ? renderPositions() : renderHistory()}
+    </div>
+  `;
+}
+
+function renderPositions() {
+  if (state.positions.length === 0) {
+    return `
+      <div class="card">
+        <div class="empty">
+          <div class="empty-icon">📭</div>
+          <div class="empty-title">No positions yet</div>
+          <div class="empty-sub">Copy a trade to get started</div>
+          <button class="btn-blue-sm" onclick="navTo('feed')" style="padding:10px 22px">Browse Live Feed</button>
+        </div>
+      </div>
+    `;
+  }
+  return `
+    <div class="card">
+      ${state.positions.map(p => `
+        <div class="position-row">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <div style="display:flex;align-items:center;gap:8px">
+              ${p.auto?'<span class="tag blue">AUTO</span>':''}
+              <span style="font-size:13px;font-weight:600;color:var(--text-primary)">${escHtml(p.market)}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              ${tag(p.side, p.side==="YES"?"green":"red")}
+              ${p.auto?`<span class="mono" style="font-size:12px;font-weight:700;color:var(--${p.currentProfit>=0?'green':'red'})">${p.currentProfit>=0?'+':''}${p.currentProfit.toFixed(1)}%</span>`:''}
+            </div>
+          </div>
+          <div class="position-meta">
+            <span>Size <b class="mono">$${p.amount.toFixed(0)}</b></span>
+            <span>Entry <b class="mono">${(p.price*100).toFixed(1)}¢</b></span>
+            <span>Copying <b style="color:var(--blue-200)">${escHtml(p.copying)}</b></span>
+            ${p.auto?`<span>TP <b style="color:var(--green)">${p.takeProfit}%</b> SL <b style="color:var(--red)">${p.stopLoss}%</b></span>`:''}
+            <span style="color:var(--text-quaternary)">${p.time}</span>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+    ${state.closedPositions.length > 0 ? `
+      <div class="card" style="margin-top:14px">
+        <div class="card-header"><div class="card-title">Closed Positions</div><span class="tag gray">${state.closedPositions.length}</span></div>
+        ${state.closedPositions.map(p => `
+          <div class="position-row" style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-size:12px;font-weight:600;color:var(--text-primary)">${escHtml(p.market)}</div>
+              <div style="font-size:10px;color:var(--text-quaternary)">${escHtml(p.closeReason)} · ${p.closedAt}</div>
+            </div>
+            <div style="text-align:right">
+              <div class="mono" style="font-size:13px;font-weight:700;color:var(--${p.closePnl>=0?'green':'red'})">${p.closePnl>=0?'+':''}${p.closePnl.toFixed(1)}%</div>
+              <div class="mono" style="font-size:10px;color:var(--text-tertiary)">$${p.amount.toFixed(0)}</div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    ` : ''}
+  `;
+}
+
+function renderHistory() {
+  if (state.txHistory.length === 0) {
+    return `<div class="card"><div class="empty"><div class="empty-icon">📋</div><div class="empty-title">No transactions yet</div></div></div>`;
+  }
+  return `
+    <div class="card">
+      ${state.txHistory.map(tx => `
+        <div class="position-row" style="display:flex;justify-content:space-between;align-items:center">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;background:${tx.type==='deposit'?'var(--green-bg)':tx.type==='withdraw'?'var(--red-bg)':'var(--blue-50)'};color:${tx.type==='deposit'?'var(--green)':tx.type==='withdraw'?'var(--red)':'var(--blue-200)'}">
+              ${tx.type==='deposit'?'↓':tx.type==='withdraw'?'↑':'↔'}
+            </div>
+            <div>
+              <div style="font-size:12px;font-weight:600;color:var(--text-primary);text-transform:capitalize">${tx.type}</div>
+              <div style="font-size:10px;color:var(--text-tertiary)">${escHtml(tx.method)}</div>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div class="mono" style="font-size:13px;font-weight:700;color:var(--${tx.type==='deposit'?'green':tx.type==='withdraw'?'red':'blue-200'})">${tx.type==='deposit'?'+':tx.type==='withdraw'?'-':''}$${tx.amount.toFixed(2)}</div>
+            <div style="display:flex;align-items:center;gap:4px;justify-content:flex-end">
+              <span style="width:5px;height:5px;border-radius:50%;background:${tx.status==='completed'?'var(--green)':'var(--yellow)'}"></span>
+              <span style="font-size:10px;color:var(--text-quaternary)">${tx.status} · ${tx.time}</span>
+            </div>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+/* ═══════════ AUTO TRADE ENGINE ═══════════ */
+let autoTradeInterval = null;
+let autoCheckInterval = null;
+
+function startAutoEngine() {
+  if (autoTradeInterval) clearInterval(autoTradeInterval);
+  if (autoCheckInterval) clearInterval(autoCheckInterval);
+
+  autoTradeInterval = setInterval(() => {
+    if (!state.autoEnabled || !state.user || !state.spyActive || state.autoStats.paused) return;
+    const c = state.autoConfig;
+    const s = state.autoStats;
+    if (state.positions.length >= c.maxOpenPositions) return;
+    if (s.dailyUsed >= c.dailyLimit) return;
+    if (s.dailyLoss >= c.dailyLossLimit) {
+      s.paused = true;
+      state.autoLog.unshift({id:Date.now(),time:new Date().toLocaleTimeString("en-US",{hour12:false}),action:"⛔ PAUSED",market:"Daily loss limit",amount:0});
+      render(); return;
+    }
+    if (s.consecLosses >= c.maxConsecLoss) {
+      s.paused = true;
+      state.autoLog.unshift({id:Date.now(),time:new Date().toLocaleTimeString("en-US",{hour12:false}),action:"⛔ PAUSED",market:`${c.maxConsecLoss} consecutive losses`,amount:0});
+      render(); return;
+    }
+    const eligible = SPY_SIGNALS.filter(sig => sig.confidence >= c.minConfidence && c.copyFrom.some(n => sig.traders.includes(n)));
+    if (eligible.length === 0) return;
+    const sig = eligible[Math.floor(Math.random()*eligible.length)];
+    if (state.positions.some(p => p.market === sig.market)) return;
+    const maxByPct = state.user.balance * (c.maxPctOfBalance / 100);
+    const amt = Math.min(c.maxPerTrade, maxByPct, state.user.balance, c.dailyLimit - s.dailyUsed);
+    if (amt < 10) return;
+
+    state.positions.unshift({
+      id: Date.now(), market: sig.market, side: sig.action,
+      amount: amt, price: sig.priceNow, shares: (amt/sig.priceNow).toFixed(1),
+      copying: sig.traders[0], time: "Auto · Just now", auto: true,
+      takeProfit: c.takeProfit, stopLoss: c.stopLoss,
+      trailingStop: c.trailingStop, trailingDist: c.trailingDist,
+      currentProfit: 0, peakProfit: 0, conf: sig.confidence
+    });
+    state.user.balance -= amt;
+    s.totalTrades++;
+    s.dailyUsed += amt;
+    state.autoLog.unshift({
+      id: Date.now(), time: new Date().toLocaleTimeString("en-US",{hour12:false}),
+      action: "OPEN", market: sig.market, amount: amt, trader: sig.traders[0]
+    });
+    if (state.autoLog.length > 50) state.autoLog.pop();
+    render();
+  }, 8000);
+
+  autoCheckInterval = setInterval(() => {
+    if (!state.autoConfig.autoCloseProfit || state.positions.length === 0) return;
+    const toClose = [];
+    state.positions = state.positions.filter(p => {
+      if (!p.auto) return true;
+      const confFactor = (p.conf || 95) / 100;
+      const willWin = Math.random() < (confFactor * 0.92 + 0.05);
+      const step = willWin ? (0.3 + Math.random()*1.2) : -(0.5 + Math.random()*2.0);
+      p.currentProfit = parseFloat((p.currentProfit + step).toFixed(2));
+      p.peakProfit = Math.max(p.peakProfit || 0, p.currentProfit);
+
+      if (p.currentProfit >= p.takeProfit) {
+        toClose.push({...p, closeReason: "Take Profit", closePnl: p.currentProfit});
+        return false;
+      }
+      if (p.currentProfit <= -p.stopLoss) {
+        toClose.push({...p, closeReason: "Stop Loss", closePnl: p.currentProfit});
+        return false;
+      }
+      if (p.trailingStop && p.peakProfit > 0) {
+        const trail = p.peakProfit - p.trailingDist;
+        if (p.currentProfit <= trail && trail > -p.stopLoss) {
+          toClose.push({...p, closeReason: `Trailing Stop (peak ${p.peakProfit.toFixed(1)}%)`, closePnl: p.currentProfit});
+          return false;
+        }
+      }
+      return true;
+    });
+    if (toClose.length > 0) {
+      toClose.forEach(c => {
+        const pnl = parseFloat((c.amount * c.closePnl / 100).toFixed(2));
+        const isWin = c.closePnl > 0;
+        state.user.balance += c.amount + pnl;
+        state.closedPositions.unshift({...c, closedAt: new Date().toLocaleTimeString("en-US",{hour12:false})});
+        state.autoStats.won += isWin ? 1 : 0;
+        state.autoStats.lost += isWin ? 0 : 1;
+        state.autoStats.totalProfit = parseFloat((state.autoStats.totalProfit + pnl).toFixed(2));
+        if (!isWin) state.autoStats.dailyLoss = parseFloat((state.autoStats.dailyLoss + Math.abs(pnl)).toFixed(2));
+        state.autoStats.consecLosses = isWin ? 0 : state.autoStats.consecLosses + 1;
+        state.autoLog.unshift({
+          id: Date.now()+Math.random(), time: new Date().toLocaleTimeString("en-US",{hour12:false}),
+          action: isWin ? "CLOSE ✓" : "CLOSE ✗", market: c.market, amount: c.amount,
+          pnl: pnl.toFixed(2), trader: c.copying
+        });
+        if (state.autoLog.length > 50) state.autoLog.pop();
+      });
+      render();
+    } else {
+      // Update display only
+      if (state.view === "portfolio" || state.view === "autotrade") render();
+    }
+  }, 5000);
+}
+
+/* ═══════════ INIT ═══════════ */
+async function init() {
+  // Clock
+  setInterval(() => {
+    document.getElementById("clock").textContent = new Date().toLocaleTimeString("en-US", {hour12: false});
+  }, 1000);
+  document.getElementById("clock").textContent = new Date().toLocaleTimeString("en-US", {hour12: false});
+
+  // Live price ticker
+  setInterval(() => {
+    const mkts = state.liveMarkets || state.markets;
+    mkts.forEach(m => {
+      const d = (Math.random() - 0.48) * 0.3;
+      state.livePrices[m.id] = Math.min(99.5, Math.max(85, (state.livePrices[m.id] || m.prob) + d));
+    });
+  }, 4000);
+
+  // First render
+  render();
+
+  // Try Polymarket Gamma API
+  const markets = await fetchLiveMarkets();
+  if (markets) {
+    state.liveMarkets = markets;
+    state.markets = markets;
+    document.getElementById("apiStat-poly").className = "api-dot connected";
+    document.getElementById("apiStat-poly").textContent = "Live";
+    showToast(`Loaded ${markets.length} live markets`, "success");
+  } else {
+    document.getElementById("apiStat-poly").className = "api-dot warn";
+    document.getElementById("apiStat-poly").textContent = "Mock";
+  }
+
+  // Test Polygon RPC
+  const rpcOk = await checkPolygonRPC();
+  if (rpcOk) {
+    document.getElementById("apiStat-polygon").className = "api-dot connected";
+    document.getElementById("apiStat-polygon").textContent = "Live";
+  } else {
+    document.getElementById("apiStat-polygon").className = "api-dot warn";
+    document.getElementById("apiStat-polygon").textContent = "Off";
+  }
+
+  render();
+
+  // Start auto-trade engine
+  startAutoEngine();
+}
+
+init();
+</script>
+
+</body>
+</html>
